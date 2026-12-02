@@ -5,11 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>দেখো TV</title>
 <meta name="theme-color" content="#04100a">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="দেখো TV">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
@@ -88,6 +83,21 @@ button{cursor:pointer;background:none;border:0}
 #box.fsx #v{object-fit:contain}
 body.nofs{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Desktop layout: ভিডিও বাঁয়ে, চ্যানেল লিস্ট ডানে (মোবাইল অপরিবর্তিত) ===== */
+@media(min-width:900px) and (min-height:521px){
+ #app{max-width:1400px;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:18px;row-gap:10px;padding:10px 18px}
+ #hd{grid-column:1;grid-row:1;justify-content:flex-start}
+ #box{grid-column:1;grid-row:2/5;align-self:start;max-height:calc(100dvh - 170px);margin-top:0}
+ #about{grid-column:1;grid-row:5;align-self:end}
+ #chips{grid-column:2;grid-row:1;align-self:center}
+ #top{grid-column:2;grid-row:2}
+ #prog{grid-column:2;grid-row:3;margin-top:-4px}
+ #list{grid-column:2;grid-row:4/6;gap:8px}
+ .row{min-height:60px}
+ .row .nm{font-size:19px}
+ .row:hover{border-color:var(--g2);background:#0a2412}
+}
 </style>
 </head>
 <body>
@@ -128,11 +138,14 @@ body.nofs{overflow:hidden}
 const ABOUT={dev:'Nazmul Hasan',contact:'01997-444155'};
 const SRC=[
 {u:'https://iptv-org.github.io/iptv/languages/ben.m3u',k:'bn'},
+{u:'https://iptv-org.github.io/iptv/countries/bd.m3u',k:'bn'},
+{u:'https://raw.githubusercontent.com/abusaeeidx/Mrgify-BDIX-IPTV/main/playlist.m3u',k:'bn'},
+{u:'https://raw.githubusercontent.com/Shadmanislam/bdiptv/master/BD%20IPTV.m3u',k:'bn'},
 {u:'https://iptv-org.github.io/iptv/countries/in.m3u',k:'in'},
 {u:'https://iptv-org.github.io/iptv/categories/movies.m3u',k:'mv'},
 {u:'https://iptv-org.github.io/iptv/categories/music.m3u',k:'mu'},
 {u:'https://raw.githubusercontent.com/DrSujonPaul/Sujon/6dc6a1d4eaa20a9239ae27d8e0f00182b60eeb47/iptv',k:'x5'},
-{u:'https://raw.githubusercontent.com/sydul104/main04/refs/heads/main/my',k:'x6'}];
+{u:'https://raw.githubusercontent.com/fork-copy/main04/main/my',k:'x6'}];
 const CHIPS=[['all','All Channels','<span class="ic">📺</span>'],['fav','Favourites','<span class="ic" style="color:#ffd21e">★</span>'],['bn','Bangla','<span class="ic bd"></span>'],['in','India','<span class="ic in"></span>'],['mv','Movies','<span class="ic">🎬</span>'],['mu','Music','<span class="ic">🎵</span>'],['x','More','<span class="ic">➕</span>']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -383,6 +396,5 @@ PIC.addEventListener('click',closePic);document.addEventListener('keydown',e=>{i
 $('#dv').textContent=ABOUT.dev;$('#ct').textContent='📞 '+ABOUT.contact;$('#ct').href='tel:'+ABOUT.contact.replace(/\D/g,'');
 drawChips();apply();load(false);
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
