@@ -4,7 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>দেখো TV</title>
+<meta name="description" content="দেখো TV - ফ্রিতে দেখুন লাইভ টিভি চ্যানেল। মোবাইলে সহজে চ্যানেল বেছে নিয়ে দেখুন, কোনো রেজিস্ট্রেশন ছাড়াই।">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dekhotv.pages.dev/">
+<meta property="og:title" content="দেখো TV - ফ্রিতে দেখুন লাইভ টিভি চ্যানেল">
+<meta property="og:description" content="মোবাইলে সহজে চ্যানেল বেছে নিয়ে লাইভ টিভি দেখুন, একদম ফ্রিতে। কোনো রেজিস্ট্রেশন লাগবে না।">
+<meta property="og:image" content="https://dekhotv.pages.dev/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="দেখো TV">
+<meta property="og:locale" content="bn_BD">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="দেখো TV - ফ্রিতে দেখুন লাইভ টিভি চ্যানেল">
+<meta name="twitter:description" content="মোবাইলে সহজে চ্যানেল বেছে নিয়ে লাইভ টিভি দেখুন, একদম ফ্রিতে।">
+<meta name="twitter:image" content="https://dekhotv.pages.dev/preview.jpg">
 <meta name="theme-color" content="#04100a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="দেখো TV">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
@@ -429,6 +450,9 @@ function drawNotice(){
 }
 drawNotice();
 drawChips();apply();load(false);
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 </script>
 </body>
 </html>
