@@ -188,8 +188,12 @@ const SRC=[
 {u:'https://iptv-org.github.io/iptv/categories/movies.m3u',k:'mv'},
 {u:'https://iptv-org.github.io/iptv/categories/music.m3u',k:'mu'},
 {u:'https://raw.githubusercontent.com/DrSujonPaul/Sujon/6dc6a1d4eaa20a9239ae27d8e0f00182b60eeb47/iptv',k:'x5'},
-{u:'https://raw.githubusercontent.com/fork-copy/main04/main/my',k:'x6'}];
-const CHIPS=[['all','All Channels','<span class="ic">📺</span>'],['fav','Favourites','<span class="ic" style="color:#ffd21e">★</span>'],['bn','Bangla','<span class="ic bd"></span>'],['in','India','<span class="ic in"></span>'],['mv','Movies','<span class="ic">🎬</span>'],['mu','Music','<span class="ic">🎵</span>'],['x','More','<span class="ic">➕</span>']];
+{u:'https://raw.githubusercontent.com/fork-copy/main04/main/my',k:'x6'},
+{u:'https://raw.githubusercontent.com/ahan443/FreeHunter/refs/heads/main/031226.m3u',k:'fh'}];
+/* স্পোর্টস চ্যানেল চেনার শব্দ: নাম বা গ্রুপের নামে এগুলো থাকলেই Sports ক্যাটাগরিতে যাবে */
+const SPORT_RX=/sport|cricket|football|soccer|bein|espn|willow|eurosport|dazn|supersport|fancode|wwe|ufc|nba|nfl|mlb|nhl|\bf1\b|formula|motogp|golf|tennis|kabaddi|boxing|wrestl|premier league|la ?liga|bundesliga|champions league|sony ten|\bten [123]\b|\bpsl\b|\bipl\b/i;
+const isSport=c=>SPORT_RX.test(c.name)||SPORT_RX.test(c.cat||'');
+const CHIPS=[['all','All Channels','<span class="ic">📺</span>'],['fav','Favourites','<span class="ic" style="color:#ffd21e">★</span>'],['sp','Sports','<span class="ic">⚽</span>'],['fh','Premium Zone','<span class="ic">💎</span>'],['bn','Bangla','<span class="ic bd"></span>'],['in','India','<span class="ic in"></span>'],['mv','Movies','<span class="ic">🎬</span>'],['mu','Music','<span class="ic">🎵</span>'],['x','More','<span class="ic">➕</span>']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -227,6 +231,7 @@ async function load(force){
   let x=map.get(c.url);
   if(!x){x=c;x.from=new Set();map.set(c.url,x)}
   x.from.add(s.k);
+  if(isSport(c))x.sp=true;
  }));
  S.ch=[...map.values()];
  S.ch.forEach((c,i)=>{c.i=i});
@@ -244,6 +249,7 @@ function match(c){
  const k=S.cat;
  if(k==='all')return true;
  if(k==='fav')return S.fav.has(c.url);
+ if(k==='sp')return !!c.sp;
  if(k==='x')return c.from.has('x5')||c.from.has('x6');
  return c.from.has(k);
 }
