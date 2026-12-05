@@ -222,7 +222,6 @@ function parse(t){
 }
 
 async function load(force){
- toast('Loading playlists…');
  await Promise.all(SRC.map(async s=>{
   try{const r=await fetch(s.u,{cache:'no-store'});if(!r.ok)throw 0;s.items=parse(await r.text())}
   catch(e){s.items=[]}
@@ -238,7 +237,7 @@ async function load(force){
  S.ch.forEach((c,i)=>{c.i=i});
  S.loaded=true;
  const ok=SRC.filter(s=>s.items.length).length;
- toast(ok+'/'+SRC.length+' playlists loaded · '+S.ch.length+' channels');
+ /* playlists: ok/SRC.length, channels: S.ch.length — লেখা দেখানো হয় না */
  if(!S.cur){const last=ls.g('last',null);const c=last&&S.ch.find(x=>x.url===last);if(c)select(c)}
  apply();
 }
