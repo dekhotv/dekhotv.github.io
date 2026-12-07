@@ -1,8 +1,12 @@
-const CACHE = "dekhotv-v1";
+const CACHE = "dekhotv-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (e) => {
@@ -20,10 +24,13 @@ self.addEventListener("fetch", (e) => {
   // শুধু নিজের সাইটের ফাইল ক্যাশ হবে; ভিডিও/স্ট্রিম কখনো ক্যাশ হবে না
   if (url.origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    // cache:"no-store" — অ্যাপ/ব্রাউজারের নিজের জমানো পুরোনো কপি এড়িয়ে সবসময় সার্ভার থেকে নতুনটা আনবে
+    fetch(new Request(req, { cache: "no-store" }))
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       })
       .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
