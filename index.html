@@ -153,6 +153,8 @@ body.nofs{overflow:hidden}
 #box.emb #bar #fv{margin-left:auto}
 #box.emb.hideui #bar{opacity:1!important;pointer-events:auto!important}
 /* ===== স্মুথ/কম ল্যাগ ===== */
+.row .nm .t{display:block;overflow:hidden;text-overflow:ellipsis}
+.row .nm.mq .t{display:inline-block;overflow:visible;text-overflow:clip}
 #list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .row{contain:layout style}
 .row .nm.mq .t{animation-play-state:paused}
@@ -227,6 +229,8 @@ body.nofs{overflow:hidden}
 const NOTICE='আসসালামু আলাইকুম, দেখো TV তে স্বাগতম। পছন্দের চ্যানেলটি বেছে নিন আর একদম ফ্রিতে উপভোগ করুন।';
 /* AUTOPLAY=true হলে সাইটে ঢুকলেই প্রথম চ্যানেল নিজে চলবে; false হলে শেষ দেখা চ্যানেল বাছাই করা থাকবে, ক্লিক করলে চলবে */
 const AUTOPLAY=false;
+/* MARQUEE=true হলে বড় চ্যানেলের নাম হেডলাইনের মতো চলবে (ভারী); false হলে নাম স্থির থাকবে, বড় হলে শেষে ... দেখাবে। পুরো নাম দেখতে চ্যানেলে চেপে ধরলে/মাউস রাখলে দেখা যায় */
+const MARQUEE=false;
 const SRC=[
 {u:'https://iptv-org.github.io/iptv/languages/ben.m3u',k:'bn'},
 {u:'https://iptv-org.github.io/iptv/countries/bd.m3u',k:'bn'},
@@ -358,7 +362,7 @@ function fitList(){
 addEventListener('resize',()=>requestAnimationFrame(fitList));
 function more(){
  if(S.shown>=S.list.length)return;
- const end=Math.min(S.shown+100,S.list.length);
+ const end=Math.min(S.shown+60,S.list.length);
  $('#list').insertAdjacentHTML('beforeend',S.list.slice(S.shown,end).map(row).join(''));
  S.shown=end;
  fitNames();observeRows();requestAnimationFrame(fitList);
@@ -373,6 +377,7 @@ function row(c){
 const IO=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('vis',e.isIntersecting)),{root:document.getElementById('list'),rootMargin:'120px'}):null;
 function observeRows(){document.querySelectorAll('#list .row:not([data-o])').forEach(r=>{r.dataset.o=1;IO?IO.observe(r):r.classList.add('vis')})}
 function fitNames(all){
+ if(!MARQUEE)return;
  /* লেখা আর মাপা আলাদা ধাপে — একসাথে মেলালে ল্যাগ হয় */
  const els=[...document.querySelectorAll(all?'#list .nm':'#list .nm:not([data-n])')];
  const parts=els.map(el=>{
