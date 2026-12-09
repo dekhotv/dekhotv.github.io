@@ -251,7 +251,20 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* নিজের যোগ করা চ্যানেল: লোগো ফাঁকা রাখলে দেখো TV-র নিজের লোগো দেখায়। logo:'লিংক' দিলে সেই লোগো আসবে। from:['mu']=Music, ['bn']=Bangla। নতুন চ্যানেল যোগ করতে এখানে একটা লাইন বাড়ান */
 const EMB=[
- {name:'Jalsha Bangla',logo:'',cat:'Music',url:'https://dish.porosh.com.bd/hls/jalshabangla.m3u8',from:['mu']}
+ {name:'Jalsha Bangla',logo:'',cat:'Music',url:'https://dish.porosh.com.bd/hls/jalshabangla.m3u8',from:['mu']},
+  {name:'Star News HD',logo:'',cat:'News',url:'https://drk6xq0vhn.gpcdn.net/hls/star_news_hd_720/index.m3u8',from:['bn']},
+  {name:'Upohar Bangla',logo:'',cat:'Bangla',url:'https://ranacable.duckdns.org/UpoharBangla/tracks-v1a1/mono.m3u8',from:['bn']},
+  {name:'Amar Bangla TV',logo:'',cat:'Bangla',url:'https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI/amarbanglatv.stream/live-orgin/amarbanglatv.stream/chunks.m3u8?nimblesessionid=1372504270',from:['bn']},
+  {name:'Amar Digital',logo:'',cat:'Bangla',url:'https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/amardigital.stream/live-orgin/amardigital.stream/chunks.m3u8?nimblesessionid=1372511541',from:['bn']},
+  {name:'RCTV',logo:'',cat:'',url:'https://v10.siar.us/rctv/live/playlist.m3u8',from:[]},
+  {name:'RMTV',logo:'',cat:'',url:'https://rmtv.akamaized.net/hls/live/2043153/rmtv-es-web/bitrate_3.m3u8',from:[]},
+  {name:'Mr. Bean',logo:'',cat:'Kids',url:'https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/cb573d1b7c6c648b84cb3c62cef64082847b3dcb0e6c886470af4a9765d97800dbe8ae84ae5b910c4c9e1fc061017d360439cd1dd56c49c1da63b820743c4b21fdcde00080dd0d0cb1df11292ca36265299a7369cc350f7bd2ec5a2f803ebe764c53cb017c593f88f258a87e4cc59e0a957f39e8fc8b307b24455a9c5a43e6a64cb7f8b05f13d065a5b9011e967b42fa83439fd501ea82dc5f83168073f3109995f38fd7458ae4ab599975824e6912422ff9bab4f2a3529bd5806035907067135005a6eba4f740388950501cd6cb8bee35b14395c912886e61ef5bd857d264c32b8b19b7ed4b97a8b9f44b5576f1970c2f74f6a5e8a1d3011e912abbaee0d6763cbef3177348802dfb2a39379df88445d19b5bc6f873cbe4292e39c6905792d2e7d0b8fede1cee50a0adc391334641741742d70dd0fd43ef698c28e69e6962362b63a29552c883a32e136a5d898d5b945e5b8ed28587d0192888073f5ffb6bcd541566ae61389c84d0201f840a3d8aaf208edce60c570ced3a49542510/54/1920x1080_6046040/index.m3u8',from:[]},
+  {name:'Jungle Book',logo:'',cat:'Kids',url:'https://cc-4bhi5osabejc9.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-4bhi5osabejc9/bd2f65e2-9bc3-4238-a1ea-f2ef2b71589e/0.m3u8',from:[]},
+  {name:'India Music',logo:'',cat:'Music',url:'https://cdn.pishow.tv/ott/live/226/226_0.m3u8',from:['in','mu']},
+  {name:'Sangeet Bangla',logo:'',cat:'Music',url:'https://mumt05.tangotv.in/87NeALx2SANGEETBANGLA/tracks-v1a1/mono.m3u8',from:['bn','mu']},
+  {name:'Bhojpuri Music',logo:'',cat:'Music',url:'https://cdn.pishow.tv/ott/live/1293/1293_0.m3u8',from:['in','mu']},
+  {name:'T Sports',logo:'',cat:'Sports',url:'https://pordax-media.lelinmahmud102.workers.dev/?url=https%3A%2F%2Fwww.livexo.fun%2Fapi%2Fpublic%2Fstream%3Fc%3D-U_YE8nBg8c7V6MKFQJbaHyDrXTn8ZrZWN_myc2qgABaHIBkX3mgF0q4VCNQDsUoHddQTTWwRvHUpuzMEx74IXP6wZA1El3YpJxWokMTq0FOVUBJ0rqVAFFuhNH4L8uwla0k0i6gY39IyKltftPmLknP_IbEYGdvwCqwete6v6Et%26ch%3DT%2520SPORTS',from:[],sp:true},
+  {name:'T Sports HD',logo:'',cat:'Sports',url:'https://tvsen5.aynaott.com/Tndtrtnudrnurtmu/tracks-v1a1/mono.ts.m3u8',from:[],sp:true}
 ];
 const S={ch:[],list:[],shown:0,cat:'all',q:'',fav:new Set(ls.g('fav',[])),st:{},cur:null,hls:null,tm:0,checking:false,loaded:false};
 const V=$('#v');
