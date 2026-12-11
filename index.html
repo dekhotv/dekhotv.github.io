@@ -236,6 +236,17 @@ body.tvm #toast{z-index:120}
 #tvl .te{padding:30px;text-align:center;color:var(--mu)}
 #tvp .hint{flex:none;padding:8px 16px 0;font-size:clamp(11px,.95vw,15px);color:var(--mu);text-align:center}
 @media(prefers-reduced-motion:reduce){#tvp,#tvinfo{transition:none}}
+
+/* ===== Fit / Crop / Stretch (ভিডিও সাইজ মোড) ===== */
+#ar{flex:none;display:flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:999px;background:rgba(61,255,90,.14);border:1px solid rgba(61,255,90,.5);color:#fff;font:700 12px/1 system-ui,"Segoe UI",Roboto,sans-serif;white-space:nowrap;transition:background .15s,transform .1s}
+#ar:hover{background:rgba(61,255,90,.32)}#ar:active{transform:scale(.92)}
+#ar svg{display:block;flex:none}
+@media(max-width:420px){#ar{padding:0 8px;font-size:11px;gap:4px}}
+@media(min-width:900px) and (min-height:521px){#ar{height:clamp(30px,2.2vw,44px);font-size:clamp(12px,.9vw,16px)}}
+#box.emb #ar{display:none}
+#box.ar-fit #v{object-fit:contain!important}
+#box.ar-cover #v{object-fit:cover!important}
+#box.ar-fill #v{object-fit:fill!important}
 </style>
 </head>
 <body>
@@ -268,7 +279,7 @@ body.tvm #toast{z-index:120}
   <button id="big" aria-label="Play"><svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></button>
   <div id="bar"><button id="pv" class="cb" aria-label="Previous channel" title="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M6 6h2.4v12H6zM9.6 12L19 18V6z"/></svg></button><button id="nx" class="cb" aria-label="Next channel" title="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M15.6 6H18v12h-2.4zM5 18l9.4-6L5 6z"/></svg></button><span id="tc">00:00</span><div id="trk"><div id="fill"></div></div><span id="td">00:00</span>
    <button id="fv" aria-label="Favourite"><svg id="fvi" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd21e" stroke-width="2"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z"/></svg></button>
-   <button id="fb" aria-label="Fullscreen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button></div>
+   <button id="ar" type="button" aria-label="Fit / Crop / Stretch" title="Fit / Crop / Stretch (Z)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10l-2 2 2 2M16 10l2 2-2 2"/></svg><span>Fit</span></button><button id="fb" aria-label="Fullscreen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button></div>
  </div>
  <div id="nt" class="off"><i class="dv"></i><div class="tk"><span id="ntx"></span></div><i class="dv"></i></div>
  <div id="chips"></div>
@@ -604,6 +615,31 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 document.addEventListener('webkitfullscreenchange',()=>{if(!document.webkitFullscreenElement)unlockLand()});
 addEventListener('resize',fsLayout);addEventListener('orientationchange',fsLayout);
 $('#fb').onclick=fullscreen;
+/* ===== Fit / Crop / Stretch ===== */
+const ARM=[['fit','Fit'],['cover','Crop'],['fill','Stretch']];
+const ARMSG={fit:'Fit — পুরো ভিডিও দেখাবে (পাশে কালো দাগ থাকতে পারে)',cover:'Crop — পুরো স্ক্রিন ভরবে (পাশ/উপর-নিচ একটু কাটবে)',fill:'Stretch — টেনে পুরো স্ক্রিন ভরবে'};
+let arSaved=ls.g('ar',null);
+const isPhone=()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700}catch(e){return false}};
+/* নিজে না বাছলে: ফোনে ফুলস্ক্রিনে Crop (স্ক্রিন ভরে), PC/TV তে Fit */
+const arEff=()=>arSaved||((isPhone()&&isFs())?'cover':'fit');
+function applyAr(){
+ const m=arEff();
+ ARM.forEach(x=>BOX.classList.toggle('ar-'+x[0],x[0]===m));
+ const lb=ARM.find(x=>x[0]===m)[1];
+ const a=$('#ar');if(a&&a.dataset.m!==m){a.dataset.m=m;a.querySelector('span').textContent=lb}
+ const tb=document.getElementById('tvb-a');if(tb&&tb.dataset.m!==m){tb.dataset.m=m;tb.textContent='⛶ '+lb}
+}
+window.cycleAR=function(){
+ const cur=arEff(),n=ARM[(ARM.findIndex(x=>x[0]===cur)+1)%ARM.length];
+ arSaved=n[0];ls.s('ar',arSaved);applyAr();
+ return ARMSG[n[0]];
+};
+$('#ar').onclick=()=>{cycleAR()};
+new MutationObserver(applyAr).observe(BOX,{attributes:true,attributeFilter:['class']});
+document.addEventListener('fullscreenchange',applyAr);
+document.addEventListener('webkitfullscreenchange',applyAr);
+addEventListener('resize',applyAr);addEventListener('orientationchange',applyAr);
+applyAr();
 $('#pv').onclick=()=>step(-1);$('#nx').onclick=()=>step(1);
 $('#fv').onclick=()=>{
  if(!S.cur){toast('Select a channel first');return}
@@ -619,6 +655,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='ArrowRight'||e.key==='n'){step(1)}
  else if(e.key==='ArrowLeft'||e.key==='p'){step(-1)}
  else if(e.key==='f')fullscreen();
+ else if(e.key==='z'||e.key==='Z')cycleAR();
  else if(e.key==='Escape'&&BOX.classList.contains('fsx'))fullscreen();
  else if(e.key===' '){e.preventDefault();playPause()}
 });
@@ -724,7 +761,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  var BX=$('#box'),on=false,panel=false,F=0,R=0,lastC=null,numStr='',backT=0,fromParam=false;
  var tI=0,tU=0,tN=0,tT=0,tP=0,CATS=CHIPS.map(function(x){return {k:x[0],t:x[1]}});
  var tv=document.createElement('div');tv.id='tv';
- tv.innerHTML='<div id="tvtop"><button id="tvb-l" type="button">☰ চ্যানেল লিস্ট</button><button id="tvb-p" type="button" aria-label="Play/Pause">⏯</button><button id="tvb-x" type="button">✕ TV Mode বন্ধ</button></div>'
+ tv.innerHTML='<div id="tvtop"><button id="tvb-l" type="button">☰ চ্যানেল লিস্ট</button><button id="tvb-p" type="button" aria-label="Play/Pause">⏯</button><button id="tvb-a" type="button">⛶ Fit</button><button id="tvb-x" type="button">✕ TV Mode বন্ধ</button></div>'
  +'<div id="tvnum"></div><div id="tvtoast"></div>'
  +'<div id="tvinfo"><div class="no" id="tvi-n"></div><div class="lo" id="tvi-l"></div><div class="tt"><b id="tvi-t"></b><small id="tvi-s"></small></div></div>'
  +'<div id="tvp"><div id="tvc"></div><div id="tvl"></div><div class="hint">▲▼ নাম বাছলেই চলবে · ◀▶ ক্যাটাগরি · OK = লিস্ট বন্ধ</div></div>';
@@ -808,6 +845,8 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  g('tvb-l').addEventListener('click',function(){this.blur();panel?closeP():openP()});
  g('tvb-p').addEventListener('click',function(){this.blur();playPause()});
  g('tvb-x').addEventListener('click',function(){this.blur();leave()});
+ g('tvb-a').addEventListener('click',function(){this.blur();window.cycleAR();showTop()});
+ try{window.cycleAR&&document.dispatchEvent(new Event('fullscreenchange'))}catch(e){}
  /* স্ক্রিনে ট্যাপ: কন্ট্রোল দেখাবে (ভিডিও পজ হবে না); প্যানেল খোলা থাকলে বাইরে ট্যাপে বন্ধ */
  BX.addEventListener('click',function(e){
   if(!on||e.target.closest('#tvtop,#tvp,#big'))return;
@@ -858,6 +897,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   else if(k===' '||k==='MediaPlayPause'){e.preventDefault();playPause()}
   else if(k==='m'||k==='M'){e.preventDefault();V.muted=!V.muted;tToast(V.muted?'🔇 মিউট':'🔊 সাউন্ড চালু')}
   else if(k==='i'||k==='I'){e.preventDefault();if(S.cur)info(S.cur)}
+  else if(k==='a'||k==='A'||k==='z'||k==='Z'){e.preventDefault();window.cycleAR()}
  },true);
  /* টিভির ব্রাউজারের জন্য লিংকের শেষে ?tv=1 দিলে সরাসরি TV Mode এ খুলবে */
  try{if(/[?&]tv=1/.test(location.search)||location.hash==='#tv')enter(true)}catch(e){}
