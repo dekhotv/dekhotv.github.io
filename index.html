@@ -182,6 +182,60 @@ body.nofs{overflow:hidden}
 #mm .ab .h{font-size:11px;letter-spacing:1.2px;color:var(--g);font-weight:700;text-transform:uppercase}
 #mm .ab .r{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#eafff0}
 #mm .ab .r span:first-child{color:var(--mu)}
+
+#tvbtn{position:absolute;right:46px;top:50%;margin-top:-17px;height:38px;padding:0 13px 0 11px;border-radius:999px;border:1.5px solid var(--g);background:linear-gradient(180deg,#0b3a17,#05180b);display:flex;align-items:center;gap:7px;cursor:pointer;box-shadow:0 0 12px rgba(61,255,90,.55);-webkit-tap-highlight-color:transparent;white-space:nowrap}
+#tvbtn span{font:700 14px/1 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:#fff;letter-spacing:.2px}
+#tvbtn:active{background:#0b3a17}
+@media(max-width:420px){#hd{justify-content:flex-start;padding-left:4px}#tvbtn{padding:0 11px 0 9px}#tvbtn span{font-size:13px}}
+@media(max-width:350px){#hd .nm{font-size:22px}#hd svg{width:38px;height:34px}}
+/* ===== TV MODE ===== */
+body.tvm #hd,body.tvm #nt,body.tvm #chips,body.tvm #top,body.tvm #prog,body.tvm #list,body.tvm #about,body.tvm #mo,body.tvm #mm{display:none!important}
+body.tvm #app{display:block!important;padding:0!important;max-width:none!important;box-shadow:none!important;background:#000}
+body.tvm #bar{display:none!important}
+body.tvm #toast{z-index:120}
+#box.tvx{position:fixed;z-index:50;left:0;top:0;width:100vw;height:100vh;height:100dvh;max-height:none;aspect-ratio:auto;border-radius:0;margin:0}
+#box.tvx.rot{width:100vh;width:100dvh;height:100vw;left:100vw;transform-origin:0 0;transform:rotate(90deg)}
+#box.tvx #v{object-fit:contain}
+#box.tvx.tvidle{cursor:none}
+#box.tvx #msg{font-size:clamp(16px,2.2vw,30px)}
+#tv{display:none;position:absolute;inset:0;z-index:5;pointer-events:none;color:#f2fff4;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+#box.tvx #tv{display:block}
+#tv button{font:inherit;color:#fff;cursor:pointer}
+#tvtop{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;gap:10px;justify-content:flex-end;padding:calc(12px + env(safe-area-inset-top)) clamp(12px,2vw,36px) 34px;background:linear-gradient(rgba(0,0,0,.72),transparent);opacity:0;transition:opacity .25s}
+#tvtop button{pointer-events:none;padding:9px 16px;border-radius:999px;background:rgba(5,24,11,.88);border:1.5px solid var(--g);font-weight:700;font-size:clamp(13px,1.2vw,20px);line-height:1.1}
+#tv.act #tvtop,#tv.pn #tvtop{opacity:1}
+#tv.act #tvtop button,#tv.pn #tvtop button{pointer-events:auto}
+#tvtop button:hover{background:#0b3a17}
+#tvnum{position:absolute;left:clamp(16px,3vw,56px);top:clamp(16px,3vw,56px);display:none;font:800 clamp(40px,7vw,110px)/1 system-ui,sans-serif;color:var(--yl);text-shadow:0 2px 12px #000,0 0 24px rgba(0,0,0,.8)}
+#tvnum.on{display:block}
+#tvtoast{position:absolute;left:50%;top:clamp(56px,9vh,96px);transform:translateX(-50%);max-width:90%;padding:9px 20px;border-radius:999px;background:rgba(11,58,23,.95);border:1px solid var(--g);font-size:clamp(14px,1.4vw,22px);opacity:0;transition:opacity .2s;text-align:center}
+#tvtoast.on{opacity:1}
+#tvinfo{position:absolute;left:clamp(12px,3vw,60px);right:clamp(12px,3vw,60px);bottom:clamp(14px,4vh,48px);display:flex;align-items:center;gap:clamp(10px,1.6vw,22px);padding:clamp(8px,1.2vw,16px) clamp(12px,1.6vw,24px);border-radius:18px;background:rgba(3,18,8,.9);border:1.5px solid var(--ln);box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 18px rgba(61,255,90,.25);opacity:0;transform:translateY(18px);transition:opacity .25s,transform .25s}
+#tvinfo.on{opacity:1;transform:none}
+#tvinfo .no{flex:none;min-width:1.6em;text-align:center;font:800 clamp(26px,4vw,58px)/1 system-ui,sans-serif;color:var(--g);text-shadow:0 0 14px rgba(61,255,90,.5)}
+#tvinfo .tt{min-width:0;display:flex;flex-direction:column;gap:3px}
+#tvinfo .tt b{font-size:clamp(18px,2.4vw,34px);line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tvinfo .tt small{font-size:clamp(12px,1.2vw,18px);color:var(--mu)}
+#tv .lo{position:relative;flex:none;width:clamp(44px,5vw,76px);aspect-ratio:1;border-radius:50%;background:#062711;border:2px solid rgba(255,255,255,.5);overflow:hidden;display:flex;align-items:center;justify-content:center}
+#tv .lo .lt{font:700 clamp(18px,2vw,30px)/1 system-ui,"Noto Sans Bengali",sans-serif;color:var(--g);text-transform:uppercase}
+#tv .lo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+#tvp{position:absolute;z-index:2;top:0;bottom:0;left:0;width:min(clamp(360px,32vw,640px),82%);display:flex;flex-direction:column;padding:calc(62px + env(safe-area-inset-top)) 0 10px;background:linear-gradient(90deg,rgba(3,18,8,.97) 82%,rgba(3,18,8,0));transform:translateX(-105%);transition:transform .22s;pointer-events:none}
+#tv.pn #tvp{transform:none;pointer-events:auto}
+#tvc{flex:none;display:flex;gap:8px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}
+#tvc::-webkit-scrollbar,#tvl::-webkit-scrollbar{display:none}
+#tvc .tc{flex:none;padding:7px 14px;border-radius:999px;border:1.5px solid var(--ln);background:var(--card);color:#d8f5de;white-space:nowrap;font-size:clamp(13px,1.1vw,18px)}
+#tvc .tc.on{border-color:var(--g);background:#0b3a17;color:#fff;font-weight:700;box-shadow:0 0 10px rgba(61,255,90,.4)}
+#tvl{flex:1;min-height:0;overflow-y:auto;padding:4px 14px;scrollbar-width:none}
+.ti{display:flex;align-items:center;gap:12px;padding:7px 10px;margin-bottom:6px;border-radius:14px;border:1.5px solid transparent;background:rgba(255,255,255,.05);cursor:pointer}
+.ti .no{flex:none;min-width:2.3em;text-align:right;color:var(--mu);font-weight:700;font-size:clamp(14px,1.2vw,20px)}
+.ti .lo{width:clamp(38px,3.4vw,56px)!important}
+.ti .na{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:clamp(15px,1.3vw,22px)}
+.ti.cur{background:#0a2412;border-color:#1c7a30}
+.ti.f{border-color:var(--g);background:#0b3a17;box-shadow:0 0 14px rgba(61,255,90,.45)}
+.ti.dd{opacity:.45}
+#tvl .te{padding:30px;text-align:center;color:var(--mu)}
+#tvp .hint{flex:none;padding:8px 16px 0;font-size:clamp(11px,.95vw,15px);color:var(--mu);text-align:center}
+@media(prefers-reduced-motion:reduce){#tvp,#tvinfo{transition:none}}
 </style>
 </head>
 <body>
@@ -196,8 +250,10 @@ body.nofs{overflow:hidden}
    <path d="M14 41h18" stroke="#3dff5a" stroke-width="2.6" stroke-linecap="round"/>
   </svg>
   <div class="nm">দেখো <span class="tv">TV</span></div>
+  <button id="tvbtn" type="button" aria-label="TV Mode" title="TV Mode"><svg width="20" height="18" viewBox="0 0 46 42" fill="none" aria-hidden="true"><path d="M15 8L22 2M31 8L24 2" stroke="#3dff5a" stroke-width="3" stroke-linecap="round"/><rect x="3" y="8" width="40" height="29" rx="7" stroke="#e8fff0" stroke-width="3.4"/><path d="M20 16v13l11-6.5z" fill="#3dff5a"/></svg><span>TV Mode</span></button>
   <button id="mb" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i></i><i></i><i></i></button>
   <div id="mm" role="menu">
+   <button id="m-tv" class="mi" type="button" role="menuitem"><span class="ico">📺</span><span class="tx">TV Mode<small>স্মার্ট টিভির মতো দেখুন</small></span></button>
    <a id="m-app" role="menuitem" download="DekhoTV.apk" rel="noopener"><span class="ico">📱</span><span class="tx">App Download<small>সরাসরি ডাউনলোড হবে</small></span></a>
    <a id="m-pg" role="menuitem" target="_blank" rel="noopener"><span class="ico">📘</span><span class="tx">Dekho TV Page<small>ফেসবুক পেজে যান</small></span></a>
    <button id="m-sh" class="mi" type="button" role="menuitem"><span class="ico">🔗</span><span class="tx">Share<small>অ্যাপ লিংক শেয়ার করুন</small></span></button>
@@ -254,8 +310,8 @@ const EMB=[
  {name:'Jalsha Bangla',logo:'',cat:'Music',url:'https://dish.porosh.com.bd/hls/jalshabangla.m3u8',from:['mu']},
   {name:'Star News HD',logo:'',cat:'News',url:'https://drk6xq0vhn.gpcdn.net/hls/star_news_hd_720/index.m3u8',from:['bn']},
   {name:'Upohar Bangla',logo:'',cat:'Bangla',url:'https://ranacable.duckdns.org/UpoharBangla/tracks-v1a1/mono.m3u8',from:['bn']},
-  {name:'Amar Bangla TV',logo:'',cat:'Bangla',url:'https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI/amarbanglatv.stream/live-orgin/amarbanglatv.stream/chunks.m3u8?nimblesessionid=1372504270',from:['bn']},
-  {name:'Amar Digital',logo:'',cat:'Bangla',url:'https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/amardigital.stream/live-orgin/amardigital.stream/chunks.m3u8?nimblesessionid=1372511541',from:['bn']},
+  {name:'Amar Bangla TV',logo:'',cat:'Bangla',url:'https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI/amarbanglatv.stream/live-orgin/amarbanglatv.stream/chunks.m3u8?nimblesessionid=1376115052',from:['bn']},
+  {name:'Amar Digital',logo:'',cat:'Bangla',url:'https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/amardigital.stream/live-orgin/amardigital.stream/chunks.m3u8?nimblesessionid=1376116839',from:['bn']},
   {name:'RCTV',logo:'',cat:'',url:'https://v10.siar.us/rctv/live/playlist.m3u8',from:[]},
   {name:'RMTV',logo:'',cat:'',url:'https://rmtv.akamaized.net/hls/live/2043153/rmtv-es-web/bitrate_3.m3u8',from:[]},
   {name:'Mr. Bean',logo:'',cat:'Kids',url:'https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/cb573d1b7c6c648b84cb3c62cef64082847b3dcb0e6c886470af4a9765d97800dbe8ae84ae5b910c4c9e1fc061017d360439cd1dd56c49c1da63b820743c4b21fdcde00080dd0d0cb1df11292ca36265299a7369cc350f7bd2ec5a2f803ebe764c53cb017c593f88f258a87e4cc59e0a957f39e8fc8b307b24455a9c5a43e6a64cb7f8b05f13d065a5b9011e967b42fa83439fd501ea82dc5f83168073f3109995f38fd7458ae4ab599975824e6912422ff9bab4f2a3529bd5806035907067135005a6eba4f740388950501cd6cb8bee35b14395c912886e61ef5bd857d264c32b8b19b7ed4b97a8b9f44b5576f1970c2f74f6a5e8a1d3011e912abbaee0d6763cbef3177348802dfb2a39379df88445d19b5bc6f873cbe4292e39c6905792d2e7d0b8fede1cee50a0adc391334641741742d70dd0fd43ef698c28e69e6962362b63a29552c883a32e136a5d898d5b945e5b8ed28587d0192888073f5ffb6bcd541566ae61389c84d0201f840a3d8aaf208edce60c570ced3a49542510/54/1920x1080_6046040/index.m3u8',from:[]},
@@ -659,6 +715,152 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  }
  ev.forEach(function(n){document.addEventListener(n,go,true)});
  go();
+})();
+</script>
+<script>
+/* ===== TV MODE — ৩ ডট মেনু থেকে চালু/বন্ধ। রিমোট: ▲▼ চ্যানেল বদল, OK = লিস্ট, ◀▶ ভলিউম, 0-9 = চ্যানেল নম্বর, Back = বন্ধ ===== */
+(function(){
+ var g=function(i){return document.getElementById(i)};
+ var BX=$('#box'),on=false,panel=false,F=0,R=0,lastC=null,numStr='',backT=0,fromParam=false;
+ var tI=0,tU=0,tN=0,tT=0,tP=0,CATS=CHIPS.map(function(x){return {k:x[0],t:x[1]}});
+ var tv=document.createElement('div');tv.id='tv';
+ tv.innerHTML='<div id="tvtop"><button id="tvb-l" type="button">☰ চ্যানেল লিস্ট</button><button id="tvb-p" type="button" aria-label="Play/Pause">⏯</button><button id="tvb-x" type="button">✕ TV Mode বন্ধ</button></div>'
+ +'<div id="tvnum"></div><div id="tvtoast"></div>'
+ +'<div id="tvinfo"><div class="no" id="tvi-n"></div><div class="lo" id="tvi-l"></div><div class="tt"><b id="tvi-t"></b><small id="tvi-s"></small></div></div>'
+ +'<div id="tvp"><div id="tvc"></div><div id="tvl"></div><div class="hint">▲▼ নাম বাছলেই চলবে · ◀▶ ক্যাটাগরি · OK = লিস্ট বন্ধ</div></div>';
+ BX.appendChild(tv);
+ function logo(c){var h='<span class="lt">'+esc((c.name.trim()[0]||'?'))+'</span>';if(c.logo)h+='<img loading="lazy" src="'+esc(c.logo)+'" alt="" onerror="this.remove()">';return h}
+ function tToast(t){var e=g('tvtoast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(function(){e.classList.remove('on')},2200)}
+ function showTop(){tv.classList.add('act');BX.classList.remove('tvidle');clearTimeout(tU);tU=setTimeout(function(){if(!panel){tv.classList.remove('act');BX.classList.add('tvidle')}},4000)}
+ function info(c){
+  if(!c)return;var i=S.list.indexOf(c);
+  g('tvi-n').textContent=i<0?'•':(i+1);g('tvi-l').innerHTML=logo(c);g('tvi-t').textContent=c.name;
+  g('tvi-s').textContent=(c.cat?c.cat+' · ':'')+'LIVE';
+  var b=g('tvinfo');b.classList.add('on');clearTimeout(tI);tI=setTimeout(function(){b.classList.remove('on')},5000);
+ }
+ /* চ্যানেল লিস্ট প্যানেল */
+ function drawCats(){g('tvc').innerHTML=CATS.map(function(c){return '<button type="button" class="tc'+(S.cat===c.k?' on':'')+'" data-k="'+c.k+'">'+esc(c.t)+'</button>'}).join('')}
+ function item(i){var c=S.list[i];return '<div class="ti'+(c===S.cur?' cur':'')+(stat(c)==='dead'?' dd':'')+'" data-i="'+i+'"><span class="no">'+(i+1)+'</span><span class="lo">'+logo(c)+'</span><span class="na">'+esc(c.name)+'</span></div>'}
+ function tMore(){if(R>=S.list.length)return;var e=Math.min(R+60,S.list.length),h='';for(var i=R;i<e;i++)h+=item(i);g('tvl').insertAdjacentHTML('beforeend',h);R=e}
+ function fill(){var L=g('tvl');L.innerHTML='';R=0;if(!S.list.length){L.innerHTML='<div class="te">কোনো চ্যানেল পাওয়া যায়নি</div>';return}while(R<=F&&R<S.list.length)tMore()}
+ function focus(){
+  var L=g('tvl'),o=L.querySelector('.ti.f');if(o)o.classList.remove('f');
+  while(R<=F&&R<S.list.length)tMore();
+  var cu=L.querySelector('.ti.cur');if(cu)cu.classList.remove('cur');var ci=L.querySelector('.ti[data-i="'+S.list.indexOf(S.cur)+'"]');if(ci)ci.classList.add('cur');
+  var n=L.querySelector('.ti[data-i="'+F+'"]');if(n){n.classList.add('f');n.scrollIntoView({block:'nearest'})}
+ }
+ function openP(){panel=true;tv.classList.add('pn');F=Math.max(0,S.list.indexOf(S.cur));drawCats();fill();focus();showTop()}
+ function closeP(){panel=false;tv.classList.remove('pn');showTop()}
+ function setCat(k){S.cat=k;drawChips();apply();F=Math.max(0,S.list.indexOf(S.cur));drawCats();fill();focus()}
+ function catStep(d){var i=0;CATS.forEach(function(c,n){if(c.k===S.cat)i=n});setCat(CATS[(i+d+CATS.length)%CATS.length].k)}
+ function playF(){clearTimeout(tP);var c=S.list[F];closeP();if(c&&(c!==S.cur||V.paused))start(c)}
+ function moveF(n){F=Math.max(0,Math.min(S.list.length-1,n));focus();clearTimeout(tP);tP=setTimeout(function(){var c=S.list[F];if(panel&&c&&c!==S.cur)start(c)},350)}
+ function enterP(){clearTimeout(tP);var c=S.list[F];if(c&&c!==S.cur)start(c);closeP()}
+ g('tvl').addEventListener('click',function(e){var t=e.target.closest('.ti');if(!t)return;F=+t.dataset.i;playF()});
+ g('tvl').addEventListener('scroll',function(e){var l=e.target;if(l.scrollTop+l.clientHeight>l.scrollHeight-300)tMore()});
+ g('tvc').addEventListener('click',function(e){var b=e.target.closest('.tc');if(b)setCat(b.dataset.k)});
+ /* চ্যানেল নম্বর টাইপ */
+ function digit(d){numStr=(numStr+d).slice(0,4);var n=g('tvnum');n.textContent=numStr;n.classList.add('on');clearTimeout(tN);tN=setTimeout(goNum,1600)}
+ function goNum(){clearTimeout(tN);var n=parseInt(numStr,10);numStr='';g('tvnum').classList.remove('on');if(n>=1&&n<=S.list.length)start(S.list[n-1]);else if(n)tToast('এই নম্বরে চ্যানেল নেই')}
+ function vol(d){V.muted=false;V.volume=Math.max(0,Math.min(1,Math.round((V.volume+d)*10)/10));tToast((V.volume?'🔊 ':'🔇 ')+Math.round(V.volume*100)+'%')}
+ /* select/start এর সাথে জুড়ে দেওয়া: চ্যানেল বদলালেই ইনফো দেখাবে, TV মোডে বন্ধ চ্যানেল তাড়াতাড়ি স্কিপ হবে */
+ var _sel=select;select=function(c){_sel(c);if(on&&c!==lastC){lastC=c;info(c);if(panel){F=Math.max(0,S.list.indexOf(c));focus()}}};
+ var _st=start;start=function(c){_st(c);if(on&&c&&!c.embed){clearTimeout(S.tm);S.tm=setTimeout(function(){if(S.cur===c&&V.readyState<3)fail(c)},15000)}};
+ function layout(){BX.classList.toggle('rot',on&&innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches)}
+ addEventListener('resize',layout);addEventListener('orientationchange',layout);
+ function begin(){
+  var tries=0;
+  (function w(){
+   if(!on)return;
+   var play=function(c){fromParam?autoStart(c):start(c)};
+   if(S.cur){
+    if(!V.getAttribute('src')&&!S.hls&&!$('#emb'))play(S.cur);
+    else if(V.paused&&!$('#emb'))V.play().catch(function(){});
+    lastC=S.cur;info(S.cur);return;
+   }
+   if(S.list&&S.list.length){
+    var last=ls.g('last',null),c=(last&&S.ch.find(function(x){return x.url===last}))||S.list.find(function(x){return stat(x)!=='dead'})||S.list[0];
+    play(c);return;
+   }
+   if(tries++<80){tToast('চ্যানেল লোড হচ্ছে…');setTimeout(w,500)}
+  })();
+ }
+ function enter(p){
+  if(on)return;on=true;fromParam=!!p;lastC=null;
+  document.body.classList.add('tvm','nofs');BX.classList.add('tvx');layout();
+  try{if(!p){if(BX.requestFullscreen)BX.requestFullscreen().catch(function(){});else if(BX.webkitRequestFullscreen)BX.webkitRequestFullscreen()}}catch(e){}
+  if(!p)lockLand();
+  showTop();tToast('📺 TV Mode চালু · OK চাপলে চ্যানেল লিস্ট');begin();
+ }
+ function leave(){
+  if(!on)return;on=false;closeP();numStr='';g('tvnum').classList.remove('on');
+  document.body.classList.remove('tvm');BX.classList.remove('tvx','rot','tvidle');
+  if(!BX.classList.contains('fsx'))document.body.classList.remove('nofs');
+  tv.classList.remove('act','pn');g('tvinfo').classList.remove('on');
+  try{if(document.fullscreenElement===BX)document.exitFullscreen().catch(function(){});else if(document.webkitFullscreenElement===BX&&document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}
+  unlockLand();clearTimeout(tU);clearTimeout(tI);clearTimeout(tN);clearTimeout(tP);
+  requestAnimationFrame(function(){fitList()});
+ }
+ function toggle(){on?leave():enter()}
+ function backExit(){if(Date.now()-backT<2500){leave()}else{backT=Date.now();tToast('আবার Back চাপলে TV Mode বন্ধ হবে')}}
+ g('m-tv').addEventListener('click',function(){g('mo').click();enter()});
+ g('tvbtn').addEventListener('click',function(){this.blur();enter()});
+ g('tvb-l').addEventListener('click',function(){this.blur();panel?closeP():openP()});
+ g('tvb-p').addEventListener('click',function(){this.blur();playPause()});
+ g('tvb-x').addEventListener('click',function(){this.blur();leave()});
+ /* স্ক্রিনে ট্যাপ: কন্ট্রোল দেখাবে (ভিডিও পজ হবে না); প্যানেল খোলা থাকলে বাইরে ট্যাপে বন্ধ */
+ BX.addEventListener('click',function(e){
+  if(!on||e.target.closest('#tvtop,#tvp,#big'))return;
+  e.stopPropagation();
+  if(panel){closeP();return}
+  showTop();if(S.cur)info(S.cur);
+ },true);
+ BX.addEventListener('mousemove',function(){if(on)showTop()});
+ /* টাচে সোয়াইপ আপ/ডাউন = চ্যানেল বদল */
+ var sx=0,sy=0;
+ V.addEventListener('touchstart',function(e){if(on&&e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+ V.addEventListener('touchend',function(e){
+  if(!on||panel||BX.classList.contains('rot')||!e.changedTouches.length)return;
+  var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dy)>70&&Math.abs(dx)<50)step(dy<0?1:-1);
+ },{passive:true});
+ /* কীবোর্ড / টিভি রিমোট */
+ window.addEventListener('keydown',function(e){
+  var k=e.key,kc=e.keyCode;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!on){
+   if((k==='t'||k==='T')&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.stopImmediatePropagation();enter()}
+   return;
+  }
+  e.stopImmediatePropagation();showTop();
+  var up=k==='ArrowUp',dn=k==='ArrowDown',lf=k==='ArrowLeft',rt=k==='ArrowRight',ok=k==='Enter'||k==='Select'||k==='Accept'||kc===13||kc===23||kc===29443;
+  if(/^[0-9]$/.test(k)){e.preventDefault();digit(k);return}
+  if(k==='Escape'||k==='Backspace'||k==='BrowserBack'||kc===10009||kc===461){e.preventDefault();panel?closeP():backExit();return}
+  if(k==='t'||k==='T'){e.preventDefault();leave();return}
+  if(panel){
+   var n=S.list.length;
+   if(up){e.preventDefault();moveF(F-1)}
+   else if(dn){e.preventDefault();moveF(F+1)}
+   else if(k==='PageUp'){e.preventDefault();moveF(F-8)}
+   else if(k==='PageDown'){e.preventDefault();moveF(F+8)}
+   else if(lf){e.preventDefault();catStep(-1)}
+   else if(rt){e.preventDefault();catStep(1)}
+   else if(ok||k===' '){e.preventDefault();enterP()}
+   else if(k==='l'||k==='L'){e.preventDefault();closeP()}
+   return;
+  }
+  if(up||k==='PageUp'||k==='ChannelUp'||kc===427||kc===33){e.preventDefault();step(1)}
+  else if(dn||k==='PageDown'||k==='ChannelDown'||kc===428||kc===34){e.preventDefault();step(-1)}
+  else if(lf){e.preventDefault();vol(-.1)}
+  else if(rt){e.preventDefault();vol(.1)}
+  else if(ok){e.preventDefault();numStr?goNum():openP()}
+  else if(k==='l'||k==='L'){e.preventDefault();openP()}
+  else if(k===' '||k==='MediaPlayPause'){e.preventDefault();playPause()}
+  else if(k==='m'||k==='M'){e.preventDefault();V.muted=!V.muted;tToast(V.muted?'🔇 মিউট':'🔊 সাউন্ড চালু')}
+  else if(k==='i'||k==='I'){e.preventDefault();if(S.cur)info(S.cur)}
+ },true);
+ /* টিভির ব্রাউজারের জন্য লিংকের শেষে ?tv=1 দিলে সরাসরি TV Mode এ খুলবে */
+ try{if(/[?&]tv=1/.test(location.search)||location.hash==='#tv')enter(true)}catch(e){}
 })();
 </script>
 </body>
