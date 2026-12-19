@@ -311,11 +311,14 @@ const SRC=[
 {u:'https://raw.githubusercontent.com/DrSujonPaul/Sujon/6dc6a1d4eaa20a9239ae27d8e0f00182b60eeb47/iptv',k:'x5'},
 {u:'https://raw.githubusercontent.com/fork-copy/main04/main/my',k:'x6'},
 {u:'https://raw.githubusercontent.com/ahan443/FreeHunter/refs/heads/main/031226.m3u',k:'fh'},
-{u:'https://raw.githubusercontent.com/Mrbotrx/VIP-m3u-playlist/refs/heads/main/Vip%20playlists/vip_kbpro.m3u8',k:'fh'}];
+{u:'https://raw.githubusercontent.com/Mrbotrx/VIP-m3u-playlist/refs/heads/main/Vip%20playlists/vip_kbpro.m3u8',k:'fh'},
+{u:'https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/IPTV-Playlist.m3u',k:'bdix'},
+{u:'https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/International-Playlist.m3u',k:'bdix'},
+{u:'https://raw.githubusercontent.com/sm-monirulislam/AynaOTT_Auto_Update_Playlist/refs/heads/main/aynaott.m3u',k:'bdix'}];
 /* স্পোর্টস চ্যানেল চেনার শব্দ: নাম বা গ্রুপের নামে এগুলো থাকলেই Sports ক্যাটাগরিতে যাবে */
 const SPORT_RX=/sport|cricket|football|soccer|bein|espn|willow|eurosport|dazn|supersport|fancode|wwe|ufc|nba|nfl|mlb|nhl|\bf1\b|formula|motogp|golf|tennis|kabaddi|boxing|wrestl|premier league|la ?liga|bundesliga|champions league|sony ten|\bten [123]\b|\bpsl\b|\bipl\b/i;
 const isSport=c=>SPORT_RX.test(c.name)||SPORT_RX.test(c.cat||'');
-const CHIPS=[['all','All Channels','<span class="ic">📺</span>'],['fav','Favourites','<span class="ic" style="color:#ffd21e">★</span>'],['sp','Sports','<span class="ic">⚽</span>'],['fh','Premium Zone','<span class="ic">💎</span>'],['bn','Bangla','<span class="ic bd"></span>'],['in','India','<span class="ic in"></span>'],['mv','Movies','<span class="ic">🎬</span>'],['mu','Music','<span class="ic">🎵</span>'],['x','More','<span class="ic">➕</span>']];
+const CHIPS=[['all','All Channels','<span class="ic">📺</span>'],['fav','Favourites','<span class="ic" style="color:#ffd21e">★</span>'],['bdix','BDIX','<span class="ic">📡</span>'],['sp','Sports','<span class="ic">⚽</span>'],['fh','Premium Zone','<span class="ic">💎</span>'],['bn','Bangla','<span class="ic bd"></span>'],['in','India','<span class="ic in"></span>'],['mv','Movies','<span class="ic">🎬</span>'],['mu','Music','<span class="ic">🎵</span>'],['x','More','<span class="ic">➕</span>']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -329,9 +332,7 @@ const EMB=[
   {name:'India Music',logo:'',cat:'Music',url:'https://cdn.pishow.tv/ott/live/226/226_0.m3u8',from:['in','mu']},
   {name:'Sangeet Bangla',logo:'',cat:'Music',url:'https://mumt05.tangotv.in/87NeALx2SANGEETBANGLA/tracks-v1a1/mono.m3u8',from:['bn','mu']},
   {name:'Bhojpuri Music',logo:'',cat:'Music',url:'https://cdn.pishow.tv/ott/live/1293/1293_0.m3u8',from:['in','mu']},
-  {name:'T Sports',logo:'',cat:'Sports',url:'https://pordax-media.lelinmahmud102.workers.dev/?url=https%3A%2F%2Fwww.livexo.fun%2Fapi%2Fpublic%2Fstream%3Fc%3D-U_YE8nBg8c7V6MKFQJbaHyDrXTn8ZrZWN_myc2qgABaHIBkX3mgF0q4VCNQDsUoHddQTTWwRvHUpuzMEx74IXP6wZA1El3YpJxWokMTq0FOVUBJ0rqVAFFuhNH4L8uwla0k0i6gY39IyKltftPmLknP_IbEYGdvwCqwete6v6Et%26ch%3DT%2520SPORTS',from:[],sp:true},
   {name:'Willow 2',logo:'',cat:'Sports',url:'https://tvsen3.aynaott.com/Sports1/mono.m3u8',from:[],sp:true},
-  {name:'T Sports HD',logo:'',cat:'Sports',url:'https://tvsen5.aynaott.com/kP9vX2mZ7qL5wN3t/tracks-v1a1/mono.m3u8',from:[],sp:true},
 ];
 const S={ch:[],list:[],shown:0,cat:'all',q:'',fav:new Set(ls.g('fav',[])),st:{},cur:null,hls:null,tm:0,checking:false,loaded:false};
 const V=$('#v');
