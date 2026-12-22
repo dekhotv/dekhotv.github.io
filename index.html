@@ -332,7 +332,7 @@ const EMB=[
   {name:'India Music',logo:'',cat:'Music',url:'https://cdn.pishow.tv/ott/live/226/226_0.m3u8',from:['in','mu']},
   {name:'Sangeet Bangla',logo:'',cat:'Music',url:'https://mumt05.tangotv.in/87NeALx2SANGEETBANGLA/tracks-v1a1/mono.m3u8',from:['bn','mu']},
   {name:'Bhojpuri Music',logo:'',cat:'Music',url:'https://cdn.pishow.tv/ott/live/1293/1293_0.m3u8',from:['in','mu']},
-  {name:'Willow 2',logo:'',cat:'Sports',url:'https://tvsen3.aynaott.com/Sports1/mono.m3u8',from:[],sp:true},
+  {name:'Rana Cable TV',logo:'',cat:'Bangla',url:'https://ranacable.duckdns.org/RanaCableTV/index.m3u8',from:['bn']},
 ];
 const S={ch:[],list:[],shown:0,cat:'all',q:'',fav:new Set(ls.g('fav',[])),st:{},cur:null,hls:null,tm:0,checking:false,loaded:false};
 const V=$('#v');
@@ -383,7 +383,7 @@ async function load(force){
   x.from.add(s.k);
   if(isSport(c))x.sp=true;
  }));
- S.ch=[...EMB.map(e=>({...e,from:new Set(e.from)})),...map.values()];
+ S.ch=[...EMB.map(e=>({...e,pin:1,from:new Set(e.from)})),...map.values()];
  EMB.forEach(e=>{S.st[e.url]={s:'ok',t:Date.now()}});
  S.ch.forEach((c,i)=>{c.i=i});
  S.loaded=true;
@@ -411,7 +411,8 @@ function match(c){
 function apply(){
  const q=S.q.toLowerCase();
  S.list=S.ch.filter(c=>match(c)&&(!q||c.name.toLowerCase().includes(q)));
- S.list.sort((a,b)=>rank(a)-rank(b));
+ /* EMB-র চ্যানেলগুলো সবসময় শুরুতে, লেখা ক্রমেই থাকবে; বাকিগুলো অবস্থা অনুযায়ী সাজবে */
+ S.list.sort((a,b)=>(b.pin||0)-(a.pin||0)||(a.pin?0:rank(a)-rank(b)));
  $('#tot').textContent='Total: '+S.list.length;
  const L=$('#list');L.innerHTML='';S.shown=0;
  if(!S.list.length)L.innerHTML='<div id="empty">'+(S.loaded?'No channels found':'Loading…')+'</div>';
@@ -578,6 +579,10 @@ V.addEventListener('click',()=>{
 });
 $('#box').addEventListener('pointerdown',e=>{if(e.target!==V)showUI()});
 V.addEventListener('playing',showUI);V.addEventListener('pause',showUI);
+/* পিসি: প্লেয়ারে মাউস রাখলে/নাড়ালে কন্ট্রোল দেখাবে (ফোনে প্রযোজ্য নয়) */
+['pointerenter','pointermove'].forEach(n=>$('#box').addEventListener(n,e=>{if(e.pointerType==='mouse')showUI()}));
+/* পিসি: মাউস প্লেয়ারের বাইরে গেলে কন্ট্রোল সাথে সাথে মিলিয়ে যাবে (ফুল স্ক্রিনে ৩ সেকেন্ডের নিয়মই থাকবে) */
+$('#box').addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse'||isFs())return;clearTimeout(uiT);$('#box').classList.add('hideui')});
 
 const BOX=$('#box');
 const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)||BOX.classList.contains('fsx');
