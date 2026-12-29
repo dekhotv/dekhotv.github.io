@@ -316,7 +316,6 @@ const SRC=[
 {u:'https://iptv-org.github.io/iptv/categories/movies.m3u',k:'mv'},
 {u:'https://iptv-org.github.io/iptv/categories/music.m3u',k:'mu'},
 {u:'https://raw.githubusercontent.com/DrSujonPaul/Sujon/6dc6a1d4eaa20a9239ae27d8e0f00182b60eeb47/iptv',k:'x5'},
-{u:'https://raw.githubusercontent.com/fork-copy/main04/main/my',k:'x6'},
 {u:'https://raw.githubusercontent.com/ahan443/FreeHunter/refs/heads/main/031226.m3u',k:'fh'},
 {u:'https://raw.githubusercontent.com/Mrbotrx/VIP-m3u-playlist/refs/heads/main/Vip%20playlists/vip_kbpro.m3u8',k:'fh'},
 {u:'https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/IPTV-Playlist.m3u',k:'bdix'},
@@ -379,19 +378,28 @@ function autoStart(c){
  }
  start(c);
 }
+/* লিংক মেলানোর জন্য: http/https, ডোমেইনের ছোট-বড় হাতের অক্ষর, ডিফল্ট পোর্ট আর শেষের #, ?, & বাদ দিয়ে তুলনা */
+function linkKey(u){
+ return u.trim().replace(/^https?:\/\/([^\/?#|]+)/i,(_,h)=>h.toLowerCase().replace(/:(80|443)$/,'')).replace(/#.*$/,'').replace(/[?&]+$/,'');
+}
 async function load(force){
  await Promise.all(SRC.map(async s=>{
   try{const r=await fetch(s.u,{cache:'no-store'});if(!r.ok)throw 0;s.items=parse(await r.text())}
   catch(e){s.items=[]}
  }));
+ /* একই প্লে লিংক একবারই থাকবে। উপরের নিজের চ্যানেলগুলো আগে বসে, তাই প্লেলিস্টে ওই লিংক থাকলে বাদ যাবে। আলাদা লিংক (আলাদা সার্ভার) থাকবে */
  const map=new Map();
+ EMB.forEach(e=>map.set(linkKey(e.url),{...e,pin:1,from:new Set(e.from)}));
  SRC.forEach(s=>s.items.forEach(c=>{
-  let x=map.get(c.url);
-  if(!x){x=c;x.from=new Set();map.set(c.url,x)}
+  const key=linkKey(c.url);
+  let x=map.get(key);
+  if(!x){x={...c,from:new Set()};map.set(key,x)}
+  /* একই লিংক http আর https দুইভাবে থাকলে https রাখা হবে */
+  else if(!x.pin&&/^http:/i.test(x.url)&&/^https:/i.test(c.url))x.url=c.url;
   x.from.add(s.k);
   if(isSport(c))x.sp=true;
  }));
- S.ch=[...EMB.map(e=>({...e,pin:1,from:new Set(e.from)})),...map.values()];
+ S.ch=[...map.values()];
  EMB.forEach(e=>{S.st[e.url]={s:'ok',t:Date.now()}});
  S.ch.forEach((c,i)=>{c.i=i});
  S.loaded=true;
