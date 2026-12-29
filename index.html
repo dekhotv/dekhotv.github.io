@@ -390,6 +390,15 @@ function linkKey(u){
 }
 /* একই স্ট্রিমের কয়েকটা লিংকের মধ্যে কোনটা রাখা ভালো: টোকেন ছাড়া, তারপর https, তারপর মূল প্লেলিস্ট */
 const linkScore=u=>(/[?&](token|expires|exp|wmsAuthSign|hdnts)=/i.test(u)?0:4)+(/^https:/i.test(u)?2:0)+(/\/tracks-v/i.test(u)?0:1);
+/* ৯টার পরে কোন চ্যানেল আগে আসবে ও আগে পরীক্ষা হবে। নতুন নাম যোগ করতে POPULAR-এ লিখুন, যেটা আগে লিখবেন সেটা আগে */
+const POPULAR=['star jalsha','zee bangla','colors bangla','sun bangla','jalsha movies','zee bangla cinema','sony aath','t sports','gtv','gazi','somoy','jamuna','independent','channel i','ntv','rtv','atn bangla','atn news','maasranga','boishakhi','deepto','nagorik','dbc','ekattor','channel 24','btv','abp ananda','24 ghanta','news18 bangla'];
+const POP_RX=POPULAR.map(n=>new RegExp('(^|[^a-z0-9])'+n.replace(/ /g,' ?')+'($|[^a-z0-9])','i'));
+function priority(c){
+ /* শুধু বাংলা চ্যানেল (বাংলাদেশ ও ভারতের) আগে যাবে */
+ if(!(c.from.has('bn')||/bangla|bengal/i.test(c.name+' '+(c.cat||''))))return 1000;
+ const i=POP_RX.findIndex(r=>r.test(c.name));
+ return i<0?500:i;
+}
 async function load(force){
  await Promise.all(SRC.map(async s=>{
   try{const r=await fetch(s.u,{cache:'no-store'});if(!r.ok)throw 0;s.items=parse(await r.text())}
@@ -408,6 +417,8 @@ async function load(force){
  }));
  S.ch=[...map.values()];
  EMB.forEach(e=>{S.st[e.url]={s:'ok',t:Date.now()}});
+ S.ch.forEach(c=>{c.pri=c.pin?-1:priority(c)});
+ S.ch.sort((a,b)=>a.pri-b.pri);
  S.ch.forEach((c,i)=>{c.i=i});
  S.loaded=true;
  runCheck();
@@ -436,7 +447,7 @@ function apply(){
  const q=S.q.toLowerCase();
  S.list=S.ch.filter(c=>match(c)&&(S.cat==='fav'||stat(c)==='ok')&&(!q||c.name.toLowerCase().includes(q)));
  /* EMB-র চ্যানেলগুলো সবসময় শুরুতে, লেখা ক্রমেই থাকবে; বাকিগুলো অবস্থা অনুযায়ী সাজবে */
- S.list.sort((a,b)=>(b.pin||0)-(a.pin||0)||(a.pin?0:rank(a)-rank(b)));
+ S.list.sort((a,b)=>(b.pin||0)-(a.pin||0)||a.pri-b.pri||(a.pin?0:rank(a)-rank(b)));
  /* Total-এ সব চ্যানেলের সংখ্যা, পরীক্ষা বাকি থাকলেও */
  $('#tot').textContent='Total: '+S.ch.filter(c=>match(c)&&(!q||c.name.toLowerCase().includes(q))).length;
  const L=$('#list');L.innerHTML='';S.shown=0;
@@ -718,9 +729,15 @@ async function probe(c){
 function addLive(c){
  const q=S.q.toLowerCase();
  if(S.list.includes(c)||!match(c)||(q&&!c.name.toLowerCase().includes(q)))return;
- const all=S.shown===S.list.length;
- S.list.push(c);
- if(all&&S.shown<60){const e=$('#empty');if(e)e.remove();$('#list').insertAdjacentHTML('beforeend',row(c));S.shown++;observeRows();if(S.shown<=9)requestAnimationFrame(fitList)}
+ /* পছন্দের ক্রম অনুযায়ী ঠিক জায়গায় বসানো */
+ let at=S.list.findIndex(x=>x.pri>c.pri);if(at<0)at=S.list.length;
+ const show=at<S.shown||(S.shown===S.list.length&&S.shown<60);
+ S.list.splice(at,0,c);
+ if(!show)return;
+ const e=$('#empty');if(e)e.remove();
+ const after=S.list[at+1],ref=after&&$(`#list .row[data-i="${after.i}"]`);
+ ref?ref.insertAdjacentHTML('beforebegin',row(c)):$('#list').insertAdjacentHTML('beforeend',row(c));
+ S.shown++;observeRows();if(S.shown<=9)requestAnimationFrame(fitList);
 }
 async function runCheck(){
  if(S.checking)return;
