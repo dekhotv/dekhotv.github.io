@@ -255,6 +255,7 @@ body.tvm #toast{z-index:120}
 @media(orientation:landscape) and (max-height:520px){#ad{grid-column:2;grid-row:7;margin:0}}
 @media(orientation:portrait) and (max-height:700px){#app{gap:6px}#list{row-gap:6px}.row{gap:3px;padding:5px 4px}.row .nm{font-size:12px}#hd{padding-top:4px}}
 #ad{display:none!important}
+.row[data-s="dead"]{display:none!important}
 </style>
 </head>
 <body>
@@ -380,8 +381,15 @@ function autoStart(c){
 }
 /* লিংক মেলানোর জন্য: http/https, ডোমেইনের ছোট-বড় হাতের অক্ষর, ডিফল্ট পোর্ট আর শেষের #, ?, & বাদ দিয়ে তুলনা */
 function linkKey(u){
- return u.trim().replace(/^https?:\/\/([^\/?#|]+)/i,(_,h)=>h.toLowerCase().replace(/:(80|443)$/,'')).replace(/#.*$/,'').replace(/[?&]+$/,'');
+ let k=u.trim().replace(/#.*$/,'').replace(/^https?:\/\/([^\/?#|]+)/i,(_,h)=>h.toLowerCase().replace(/:(80|443)$/,''));
+ /* টোকেন বা মেয়াদ বদলালেও চ্যানেল একই, তাই ওগুলো বাদ দিয়ে তুলনা */
+ const tok=/[?&]token=/i.test(k);
+ k=k.replace(/\?[^|]*/,q=>{const r=q.slice(1).split('&').filter(x=>x&&!(tok?/^(token|e|u|expires|exp)=/i:/^(expires|exp|wmsAuthSign|hdnts)=/i).test(x));return r.length?'?'+r.join('&'):''});
+ /* একই ফোল্ডারের index / playlist / tracks-v1a1/mono একই স্ট্রিম */
+ return k.replace(/\/(tracks-v\d+(a\d+)?\/mono(\.ts)?|index|playlist)\.m3u8(?=$|[?|])/i,'/*');
 }
+/* একই স্ট্রিমের কয়েকটা লিংকের মধ্যে কোনটা রাখা ভালো: টোকেন ছাড়া, তারপর https, তারপর মূল প্লেলিস্ট */
+const linkScore=u=>(/[?&](token|expires|exp|wmsAuthSign|hdnts)=/i.test(u)?0:4)+(/^https:/i.test(u)?2:0)+(/\/tracks-v/i.test(u)?0:1);
 async function load(force){
  await Promise.all(SRC.map(async s=>{
   try{const r=await fetch(s.u,{cache:'no-store'});if(!r.ok)throw 0;s.items=parse(await r.text())}
@@ -394,8 +402,7 @@ async function load(force){
   const key=linkKey(c.url);
   let x=map.get(key);
   if(!x){x={...c,from:new Set()};map.set(key,x)}
-  /* একই লিংক http আর https দুইভাবে থাকলে https রাখা হবে */
-  else if(!x.pin&&/^http:/i.test(x.url)&&/^https:/i.test(c.url))x.url=c.url;
+  else if(!x.pin&&linkScore(c.url)>linkScore(x.url))x.url=c.url;
   x.from.add(s.k);
   if(isSport(c))x.sp=true;
  }));
@@ -403,6 +410,7 @@ async function load(force){
  EMB.forEach(e=>{S.st[e.url]={s:'ok',t:Date.now()}});
  S.ch.forEach((c,i)=>{c.i=i});
  S.loaded=true;
+ runCheck();
  const ok=SRC.filter(s=>s.items.length).length;
  /* playlists: ok/SRC.length, channels: S.ch.length — লেখা দেখানো হয় না */
  apply();
@@ -426,12 +434,13 @@ function match(c){
 }
 function apply(){
  const q=S.q.toLowerCase();
- S.list=S.ch.filter(c=>match(c)&&(!q||c.name.toLowerCase().includes(q)));
+ S.list=S.ch.filter(c=>match(c)&&(S.cat==='fav'||stat(c)==='ok')&&(!q||c.name.toLowerCase().includes(q)));
  /* EMB-র চ্যানেলগুলো সবসময় শুরুতে, লেখা ক্রমেই থাকবে; বাকিগুলো অবস্থা অনুযায়ী সাজবে */
  S.list.sort((a,b)=>(b.pin||0)-(a.pin||0)||(a.pin?0:rank(a)-rank(b)));
- $('#tot').textContent='Total: '+S.list.length;
+ /* Total-এ সব চ্যানেলের সংখ্যা, পরীক্ষা বাকি থাকলেও */
+ $('#tot').textContent='Total: '+S.ch.filter(c=>match(c)&&(!q||c.name.toLowerCase().includes(q))).length;
  const L=$('#list');L.innerHTML='';S.shown=0;
- if(!S.list.length)L.innerHTML='<div id="empty">'+(S.loaded?'No channels found':'Loading…')+'</div>';
+ if(!S.list.length)L.innerHTML='<div id="empty">'+(!S.loaded?'Loading…':S.checking?'Loading…':'No channels found')+'</div>';
  more();L.scrollTop=0;
 }
 /* একসাথে কতগুলো চ্যানেল দেখা যাবে: ফোনে ৬টা, পিসিতে ৯টা (বাকিগুলো স্ক্রল করলে) */
@@ -686,31 +695,58 @@ document.addEventListener('keydown',e=>{
  else if(e.key===' '){e.preventDefault();playPause()}
 });
 
+/* শুধু চালু চ্যানেল দেখানো: পেছনে একটা একটা করে পরীক্ষা হয়, পাশ করলে লিস্টে যোগ হয় */
+const CHECK_TTL=3*60*60*1000; /* ৩ ঘণ্টা পর আবার পরীক্ষা হবে */
+{const old=ls.g('st2',{}),now=Date.now();for(const u in old)if(now-old[u].t<CHECK_TTL)S.st[u]=old[u]}
 async function probe(c){
- if(location.protocol==='https:'&&c.url.startsWith('http:'))return 'skip';
- const go=async opt=>{
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),7000);
-  try{const r=await fetch(c.url,{...opt,signal:ac.signal,cache:'no-store'});ac.abort();return r}
-  finally{clearTimeout(t)}
- };
- try{const r=await go({});return r.ok?'ok':'dead'}
- catch(e){try{await go({mode:'no-cors'});return 'maybe'}catch(e2){return 'dead'}}
+ /* প্লেয়ার যেভাবে চালায় (http কে https করে), পরীক্ষাও সেভাবে */
+ let u=c.url;
+ if(location.protocol==='https:'&&u.startsWith('http:'))u='https:'+u.slice(5);
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),7000);
+ try{
+  const r=await fetch(u,{signal:ac.signal,cache:'no-store'});
+  if(!r.ok)return 'dead';
+  if(/\.m3u8(\?|#|\||$)/i.test(u)&&!(await r.text()).includes('#EXTM3U'))return 'dead';
+  return 'ok';
+ }catch(e){
+  /* hls.js না থাকা ফোনে (যেমন কিছু iPhone) CORS ছাড়াও চলতে পারে */
+  if(window.Hls&&Hls.isSupported())return 'dead';
+  try{await fetch(u,{mode:'no-cors',signal:ac.signal});return 'ok'}catch(e2){return 'dead'}
+ }finally{clearTimeout(t);ac.abort()}
 }
-async function runCheck(list){
+/* নতুন পাশ করা চ্যানেল স্ক্রল না নড়িয়ে লিস্টের শেষে যোগ করা */
+function addLive(c){
+ const q=S.q.toLowerCase();
+ if(S.list.includes(c)||!match(c)||(q&&!c.name.toLowerCase().includes(q)))return;
+ const all=S.shown===S.list.length;
+ S.list.push(c);
+ if(all&&S.shown<60){const e=$('#empty');if(e)e.remove();$('#list').insertAdjacentHTML('beforeend',row(c));S.shown++;observeRows();if(S.shown<=9)requestAnimationFrame(fitList)}
+}
+async function runCheck(){
  if(S.checking)return;
  S.checking=true;
- const q=list.slice(),n=q.length;let done=0;
- const w=async()=>{
-  while(q.length){
-   const c=q.shift();if(c.embed){done++;continue}const r=await probe(c);
-   if(r!=='skip')mark(c,r);
-   done++;$('#pg').style.width=(done/n*100)+'%';
+ const busy=new Set();let n=0;
+ /* যে ট্যাব বা সার্চ খোলা আছে, তার চ্যানেল আগে পরীক্ষা হবে */
+ const next=()=>{
+  const q=S.q.toLowerCase(),todo=c=>!c.embed&&!S.st[c.url]&&!busy.has(c.url);
+  return S.ch.find(c=>todo(c)&&match(c)&&(!q||c.name.toLowerCase().includes(q)))||S.ch.find(todo);
+ };
+ const w=async id=>{
+  let c;
+  while((c=next())){
+   /* ভিডিও চলার সময় কম রিকোয়েস্ট, যাতে বাফার না হয় */
+   while(document.hidden||(id>=(LOW?2:4)&&!V.paused))await new Promise(r=>setTimeout(r,2000));
+   if(S.st[c.url]||busy.has(c.url))continue;
+   busy.add(c.url);
+   const r=await probe(c);
+   mark(c,r);busy.delete(c.url);
+   if(r==='ok')addLive(c);
+   if(++n%50===0)ls.s('st2',S.st);
   }
  };
- await Promise.all(Array.from({length:20},w));
- S.checking=false;ls.s('st',S.st);
- setTimeout(()=>$('#pg').style.width='0',600);
- const cur=S.cur;apply();if(cur)select(cur);
+ await Promise.all(Array.from({length:12},(_,i)=>w(i)));
+ S.checking=false;ls.s('st2',S.st);
+ if(!S.list.length)apply();
 }
 
 function drawNotice(){
