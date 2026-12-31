@@ -315,17 +315,22 @@ const SRC=[
 {u:'https://raw.githubusercontent.com/Shadmanislam/bdiptv/master/BD%20IPTV.m3u',k:'bn'},
 {u:'https://iptv-org.github.io/iptv/countries/in.m3u',k:'in'},
 {u:'https://iptv-org.github.io/iptv/categories/movies.m3u',k:'mv'},
+/* ↓↓ Bollywood ফোল্ডারের প্লেলিস্ট লিংক (k:'bw') ↓↓ */
+/* ↓↓ Hollywood ফোল্ডারের প্লেলিস্ট লিংক (k:'hw') ↓↓ */
+{u:'https://raw.githubusercontent.com/bugsfreeweb/LiveTVCollector/refs/heads/main/Movies/Hollywood/Movies.m3u',k:'hw'},
 {u:'https://iptv-org.github.io/iptv/categories/music.m3u',k:'mu'},
 {u:'https://raw.githubusercontent.com/DrSujonPaul/Sujon/6dc6a1d4eaa20a9239ae27d8e0f00182b60eeb47/iptv',k:'x5'},
 {u:'https://raw.githubusercontent.com/ahan443/FreeHunter/refs/heads/main/031226.m3u',k:'fh'},
 {u:'https://raw.githubusercontent.com/Mrbotrx/VIP-m3u-playlist/refs/heads/main/Vip%20playlists/vip_kbpro.m3u8',k:'fh'},
 {u:'https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/IPTV-Playlist.m3u',k:'bdix'},
 {u:'https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/International-Playlist.m3u',k:'bdix'},
+{u:'https://raw.githubusercontent.com/time2shine/Rokon-IPTV/refs/heads/main/playlist.m3u',k:'bdix'},
+{u:'https://raw.githubusercontent.com/Mrbotrx/BD-OTT-PLAYLIST/refs/heads/main/india/India_vip.m3u',k:'bdix'},
 {u:'https://raw.githubusercontent.com/sm-monirulislam/AynaOTT_Auto_Update_Playlist/refs/heads/main/aynaott.m3u',k:'bdix'}];
 /* স্পোর্টস চ্যানেল চেনার শব্দ: নাম বা গ্রুপের নামে এগুলো থাকলেই Sports ক্যাটাগরিতে যাবে */
 const SPORT_RX=/sport|cricket|football|soccer|bein|espn|willow|eurosport|dazn|supersport|fancode|wwe|ufc|nba|nfl|mlb|nhl|\bf1\b|formula|motogp|golf|tennis|kabaddi|boxing|wrestl|premier league|la ?liga|bundesliga|champions league|sony ten|\bten [123]\b|\bpsl\b|\bipl\b/i;
 const isSport=c=>SPORT_RX.test(c.name)||SPORT_RX.test(c.cat||'');
-const CHIPS=[['all','All Channels','<span class="ic">📺</span>'],['fav','Favourites','<span class="ic" style="color:#ffd21e">★</span>'],['bdix','BDIX','<span class="ic">📡</span>'],['sp','Sports','<span class="ic">⚽</span>'],['fh','Premium Zone','<span class="ic">💎</span>'],['bn','Bangla','<span class="ic bd"></span>'],['in','India','<span class="ic in"></span>'],['mv','Movies','<span class="ic">🎬</span>'],['mu','Music','<span class="ic">🎵</span>'],['x','More','<span class="ic">➕</span>']];
+const CHIPS=[['all','All Channels','<span class="ic">📺</span>'],['fav','Favourites','<span class="ic" style="color:#ffd21e">★</span>'],['bdix','BDIX','<span class="ic">📡</span>'],['sp','Sports','<span class="ic">⚽</span>'],['fh','Premium Zone','<span class="ic">💎</span>'],['bn','Bangla','<span class="ic bd"></span>'],['in','India','<span class="ic in"></span>'],['mv','Movies Channel','<span class="ic">🎬</span>'],['mu','Music','<span class="ic">🎵</span>'],['df','DekhoFlix','<span class="ic">🍿</span>'],['x','More','<span class="ic">➕</span>']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -437,13 +442,32 @@ function drawChips(){
 }
 function match(c){
  const k=S.cat;
- if(k==='all')return true;
+ if(k==='all')return !(c.from.size===1&&c.from.has('hw'));
  if(k==='fav')return S.fav.has(c.url);
  if(k==='sp')return !!c.sp;
  if(k==='x')return c.from.has('x5')||c.from.has('x6');
  return c.from.has(k);
 }
+/* DekhoFlix: আপনার অনুমতি আছে এমন সিনেমা নিচে যোগ করুন, যেমন {name:'সিনেমার নাম',logo:'পোস্টার লিংক',url:'ভিডিও লিংক'} */
+const BOLLY=[];
+const FOLDER='<svg viewBox="0 0 64 52" width="78%" height="78%" aria-hidden="true" style="margin:auto;display:block"><path d="M4 8a4 4 0 0 1 4-4h16l7 7h25a4 4 0 0 1 4 4v29a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#e0a800"/><path d="M4 18h56v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#ffd21e"/></svg>';
+let dfOpen=false;
+function applyFlix(){
+  const q=S.q.toLowerCase(),L=$('#list');
+  /* Movies Channel-এর প্লেলিস্টের চ্যানেলগুলোও Bollywood ফোল্ডারে দেখাবে */
+  const mv=S.ch.filter(c=>(dfOpen===2?c.from.has('hw'):dfOpen===1?c.from.has('bw'):c.from.has('bw')||c.from.has('hw'))&&stat(c)==='ok').sort((a,b)=>(b.pin||0)-(a.pin||0)||a.pri-b.pri||(a.pin?0:rank(a)-rank(b)));
+  const found=(dfOpen===2?mv:BOLLY.concat(mv)).filter(m=>!q||m.name.toLowerCase().includes(q));
+  const inside=dfOpen||!!q;
+  S.list=inside?found:[];S.shown=S.list.length;
+  $('#tot').textContent='Total: '+found.length;
+  const tile=(a,pic,name,cls)=>`<div class="row vis" ${a} title="${esc(name)}"><div class="lg${cls}" data-l="${esc(name[0])}" style="display:flex">${pic}</div><div class="nm"><span class="t">${esc(name)}</span></div></div>`;
+  if(!inside)L.innerHTML=tile('data-folder="1"',FOLDER,'Bollywood','')+tile('data-folder="2"',FOLDER,'Hollywood','');
+  else L.innerHTML=(q?'':tile('data-folder="0"','<span style="margin:auto;font-size:30px;color:#ffd21e">↩</span>','Back',''))+
+    (found.length?found.map((m,n)=>tile(`data-m="${n}"`,m.logo?`<img loading="lazy" src="${esc(m.logo)}" alt="">`:'',m.name,m.logo?'':' nl')).join(''):'<div id="empty">কোনো সিনেমা নেই</div>');
+  L.scrollTop=0;fitNames();requestAnimationFrame(fitList);
+}
 function apply(){
+  if(S.cat==='df')return applyFlix();
  const q=S.q.toLowerCase();
  S.list=S.ch.filter(c=>match(c)&&(S.cat==='fav'||stat(c)==='ok')&&(!q||c.name.toLowerCase().includes(q)));
  /* EMB-র চ্যানেলগুলো সবসময় শুরুতে, লেখা ক্রমেই থাকবে; বাকিগুলো অবস্থা অনুযায়ী সাজবে */
@@ -518,7 +542,10 @@ function fitNames(all){
 }
 let fnT;addEventListener('resize',()=>{clearTimeout(fnT);fnT=setTimeout(()=>fitNames(true),250)});
 $('#list').addEventListener('scroll',e=>{const l=e.target;if(l.scrollTop+l.clientHeight>l.scrollHeight-400)more()});
-$('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)start(S.ch[+r.dataset.i])});
+$('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;
+ if(r.dataset.folder){dfOpen=+r.dataset.folder;applyFlix()}
+ else if(r.dataset.m)start(S.list[+r.dataset.m]);
+ else start(S.ch[+r.dataset.i])});
 (()=>{const C=$('#chips');
  C.addEventListener('wheel',e=>{if(C.scrollWidth<=C.clientWidth)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;C.scrollLeft+=d;e.preventDefault()},{passive:false});
  let down=false,moved=false,sx=0,sl=0;
@@ -526,7 +553,7 @@ $('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)st
  window.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(!moved&&Math.abs(dx)>5){moved=true;C.classList.add('drag')}if(moved)C.scrollLeft=sl-dx});
  window.addEventListener('pointerup',()=>{if(!down)return;down=false;if(moved){C.classList.remove('drag');const k=ev=>{ev.stopPropagation();ev.preventDefault()};C.addEventListener('click',k,{capture:true,once:true});setTimeout(()=>C.removeEventListener('click',k,true),0)}});
 })();
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.cat=b.dataset.k;drawChips();apply()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.cat=b.dataset.k;dfOpen=false;drawChips();apply()});
 let qT;$('#q').addEventListener('input',e=>{const v=e.target.value.trim();clearTimeout(qT);qT=setTimeout(()=>{S.q=v;apply()},140)});
 
 function select(c){
@@ -727,7 +754,13 @@ async function probe(c){
 }
 /* নতুন পাশ করা চ্যানেল স্ক্রল না নড়িয়ে লিস্টের শেষে যোগ করা */
 function addLive(c){
- const q=S.q.toLowerCase();
+ if(S.cat==='df'){
+    if((dfOpen||S.q)&&(dfOpen===2?c.from.has('hw'):dfOpen===1?c.from.has('bw'):c.from.has('bw')||c.from.has('hw'))&&!S.list.includes(c)&&c.name.toLowerCase().includes(S.q.toLowerCase())){
+      const L=$('#list'),top=L.scrollTop;applyFlix();L.scrollTop=top;
+    }
+    return;
+  }
+  const q=S.q.toLowerCase();
  if(S.list.includes(c)||!match(c)||(q&&!c.name.toLowerCase().includes(q)))return;
  /* পছন্দের ক্রম অনুযায়ী ঠিক জায়গায় বসানো */
  let at=S.list.findIndex(x=>x.pri>c.pri);if(at<0)at=S.list.length;
@@ -746,7 +779,7 @@ async function runCheck(){
  /* যে ট্যাব বা সার্চ খোলা আছে, তার চ্যানেল আগে পরীক্ষা হবে */
  const next=()=>{
   const q=S.q.toLowerCase(),todo=c=>!c.embed&&!S.st[c.url]&&!busy.has(c.url);
-  return S.ch.find(c=>todo(c)&&match(c)&&(!q||c.name.toLowerCase().includes(q)))||S.ch.find(todo);
+  return S.ch.find(c=>todo(c)&&(S.cat==='df'?c.from.has('bw')||c.from.has('hw'):match(c))&&(!q||c.name.toLowerCase().includes(q)))||S.ch.find(todo);
  };
  const w=async id=>{
   let c;
@@ -966,5 +999,56 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  try{if(/[?&]tv=1/.test(location.search)||location.hash==='#tv')enter(true)}catch(e){}
 })();
 </script>
+<!-- নতুন বছরের আতশবাজি: শুরু -->
+<div id="ny27" aria-hidden="true">
+<style>
+#ny27{position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden;background:rgba(3,6,20,.82);transition:opacity .9s;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+#ny27 canvas{position:absolute;inset:0;width:100%;height:100%}
+#ny27 .m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;color:#fff;text-shadow:0 2px 12px #000;animation:ny27in 1s cubic-bezier(.2,1.4,.4,1) both}
+#ny27 .a{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(34px,8.5vw,90px);line-height:1.15;color:#ffd76a;text-shadow:0 0 18px rgba(255,170,40,.75),0 3px 10px #000}
+#ny27 .y{font-family:Georgia,serif;font-weight:700;font-size:clamp(70px,19vw,200px);line-height:1.05;letter-spacing:.04em;color:#fff;text-shadow:0 0 14px #ff4fa3,0 0 38px #7a5cff}
+#ny27 .b{font-size:clamp(20px,4.6vw,38px);font-weight:700;margin-top:10px}
+#ny27 .c{font-size:clamp(14px,3.4vw,22px);margin-top:6px;color:#cfe9ff}
+@keyframes ny27in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#ny27 canvas{display:none}#ny27 .m{animation:none}}
+</style>
+<canvas></canvas>
+<div class="m">
+<div class="a">✨ Happy New Year ✨</div>
+<div class="y">2027</div>
+<div class="b">🎉 শুভ নববর্ষ 🎉</div>
+<div class="c">নতুন বছর আপনার জীবনে বয়ে আনুক সুখ, শান্তি ও সাফল্য</div>
+</div>
+</div>
+<script>
+(function(){
+ var box=document.getElementById('ny27'),cv=box.querySelector('canvas'),x=cv.getContext&&cv.getContext('2d');
+ var p=[],run=true,last=0;
+ setTimeout(function(){box.style.opacity=0},5000);
+ setTimeout(function(){run=false;box.remove()},6000);
+ if(!x)return;
+ function size(){cv.width=innerWidth;cv.height=innerHeight}
+ size();addEventListener('resize',size);
+ function boom(){
+  var cx=cv.width*(.12+Math.random()*.76),cy=cv.height*(.1+Math.random()*.55),h=Math.random()*360,s=Math.min(cv.width,cv.height)/110;
+  for(var i=0;i<70;i++){var a=Math.PI*2*i/70,v=s*(.25+Math.random()*.75);
+   p.push({x:cx,y:cy,u:Math.cos(a)*v,w:Math.sin(a)*v,l:1,h:h+Math.random()*30})}
+ }
+ function draw(t){
+  if(!run)return;
+  if(t-last>300){boom();if(!last)boom();last=t}
+  x.clearRect(0,0,cv.width,cv.height);
+  p=p.filter(function(q){return q.l>0});
+  p.forEach(function(q){
+   var ox=q.x,oy=q.y;q.x+=q.u;q.y+=q.w;q.u*=.97;q.w=q.w*.97+.06;q.l-=.014;
+   x.strokeStyle='hsla('+q.h+',100%,66%,'+Math.max(q.l,0)+')';x.lineWidth=2.5;
+   x.beginPath();x.moveTo(ox-q.u*2,oy-q.w*2);x.lineTo(q.x,q.y);x.stroke();
+  });
+  requestAnimationFrame(draw);
+ }
+ requestAnimationFrame(draw);
+})();
+</script>
+<!-- নতুন বছরের আতশবাজি: শেষ -->
 </body>
 </html>
