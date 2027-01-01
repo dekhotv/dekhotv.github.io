@@ -285,11 +285,11 @@ body.tvm #toast{z-index:120}
  </header>
  <div id="mo"></div>
  <div id="box">
-  <video id="v" playsinline autoplay></video>
+  <video disablepictureinpicture id="v" playsinline autoplay></video>
   <div id="msg"></div>
   <button id="big" aria-label="Play"><svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></button>
   <div id="bar"><button id="pv" class="cb" aria-label="Previous channel" title="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M6 6h2.4v12H6zM9.6 12L19 18V6z"/></svg></button><button id="nx" class="cb" aria-label="Next channel" title="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M15.6 6H18v12h-2.4zM5 18l9.4-6L5 6z"/></svg></button><span id="tc">00:00</span><div id="trk"><div id="fill"></div></div><span id="td">00:00</span>
-   <button id="m-pip" class="cb" type="button" aria-label="Picture-in-Picture" title="Picture-in-Picture"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" fill="#fff" stroke="none"/></svg></button><button id="fv" aria-label="Favourite"><svg id="fvi" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd21e" stroke-width="2"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z"/></svg></button>
+<button id="fv" aria-label="Favourite"><svg id="fvi" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd21e" stroke-width="2"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z"/></svg></button>
    <button id="ar" type="button" aria-label="Fit / Crop / Stretch" title="Fit / Crop / Stretch (Z)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10l-2 2 2 2M16 10l2 2-2 2"/></svg><span>Fit</span></button><button id="fb" aria-label="Fullscreen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button></div>
  </div>
  <div id="nt" class="off"><i class="dv"></i><div class="tk"><span id="ntx"></span></div><i class="dv"></i></div>
@@ -355,6 +355,8 @@ const rank=c=>({ok:0,maybe:1,u:2,dead:3}[stat(c)]);
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)}
 const setMsg=t=>$('#msg').textContent=t||'';
 
+/* যে সার্ভারের লিংক বাইরের সাইটে চলে না, সেগুলো লিস্টে আসবে না। নতুন কিছু বাদ দিতে | দিয়ে যোগ করুন */
+const HIDE_LINK=/jagobd/i;
 function parse(t){
  const out=[];let m=null;
  for(const raw of t.split(/\r?\n/)){
@@ -364,7 +366,7 @@ function parse(t){
    const tmp=l.replace(/"[^"]*"/g,'""');
    m={name:tmp.slice(tmp.lastIndexOf(',')+1).trim()||a['tvg-name']||'Channel',logo:a['tvg-logo']||'',cat:(a['group-title']||'').split(';')[0].trim()};
   }else if(!l.startsWith('#')&&m){
-   if(/^https?:\/\//i.test(l)&&!/adult|xxx|porn|18\+/i.test(m.cat)&&!/\bxxx\b|porn|18\+|erotic|playboy|hustler|brazzers|penthouse|dorcel|redlight|\bshot tv\b/i.test(m.name))out.push({...m,url:l});
+   if(/^https?:\/\//i.test(l)&&!HIDE_LINK.test(l)&&!/adult|xxx|porn|18\+/i.test(m.cat)&&!/\bxxx\b|porn|18\+|erotic|playboy|hustler|brazzers|penthouse|dorcel|redlight|\bshot tv\b/i.test(m.name))out.push({...m,url:l});
    m=null;
   }
  }
@@ -579,7 +581,7 @@ function startEmbed(c){
  removeEmbed();setMsg('');
  const box=$('#box'),f=document.createElement('iframe');
  f.id='emb';f.src=c.url;f.title=c.name;
- f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';
+ f.allow='autoplay; fullscreen; encrypted-media';
  f.allowFullscreen=true;
  f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
  box.insertBefore(f,$('#msg'));
@@ -810,16 +812,6 @@ function drawNotice(){
 drawNotice();
 /* চ্যানেলের আগের পরীক্ষার ফল মুছে নতুন করে লোড */
 $('#m-rf').onclick=()=>{S.st={};ls.s('st2',{});location.reload()};
-/* Picture-in-Picture */
-$('#m-pip').onclick=async()=>{
- try{
-  if(document.pictureInPictureElement){await document.exitPictureInPicture();return}
-  if(V.readyState<1){toast('আগে একটা চ্যানেল চালু করুন');return}
-  if(document.pictureInPictureEnabled&&V.requestPictureInPicture)await V.requestPictureInPicture();
-  else if(V.webkitSupportsPresentationMode&&V.webkitSupportsPresentationMode('picture-in-picture'))V.webkitSetPresentationMode(V.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture');
-  else toast('এই ব্রাউজারে Picture-in-Picture চলে না');
- }catch(e){toast('Picture-in-Picture চালু করা গেল না')}
-};
 drawChips();apply();load(false);
 </script>
 <script>
