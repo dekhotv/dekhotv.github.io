@@ -316,7 +316,9 @@ const SRC=[
 {u:'https://raw.githubusercontent.com/Shadmanislam/bdiptv/master/BD%20IPTV.m3u',k:'bn'},
 {u:'https://iptv-org.github.io/iptv/countries/in.m3u',k:'in'},
 {u:'https://iptv-org.github.io/iptv/categories/movies.m3u',k:'mv'},
-/* ↓↓ Bollywood ফোল্ডারের প্লেলিস্ট লিংক (k:'bw') ↓↓ */
+/* ↓↓ Bollywood-এর প্লেলিস্ট: নিচের দুই লাইনের '' এর ভেতরে লিংক বসান ↓↓ */
+{u:'https://raw.githubusercontent.com/bugsfreeweb/LiveTVCollector/refs/heads/main/Movies/Private/Movies.m3u',k:'bw'},  /* Bollywood লিংক ১ */
+{u:'https://raw.githubusercontent.com/bugsfreeweb/LiveTVCollector/refs/heads/main/Movies/SecretWorld/Movies.m3u',k:'bw'},  /* Bollywood লিংক ২ */
 /* ↓↓ Hollywood ফোল্ডারের প্লেলিস্ট লিংক (k:'hw') ↓↓ */
 {u:'https://raw.githubusercontent.com/bugsfreeweb/LiveTVCollector/refs/heads/main/Movies/Hollywood/Movies.m3u',k:'hw'},
 {u:'https://iptv-org.github.io/iptv/categories/music.m3u',k:'mu'},
@@ -331,7 +333,7 @@ const SRC=[
 /* স্পোর্টস চ্যানেল চেনার শব্দ: নাম বা গ্রুপের নামে এগুলো থাকলেই Sports ক্যাটাগরিতে যাবে */
 const SPORT_RX=/sport|cricket|football|soccer|bein|espn|willow|eurosport|dazn|supersport|fancode|wwe|ufc|nba|nfl|mlb|nhl|\bf1\b|formula|motogp|golf|tennis|kabaddi|boxing|wrestl|premier league|la ?liga|bundesliga|champions league|sony ten|\bten [123]\b|\bpsl\b|\bipl\b/i;
 const isSport=c=>SPORT_RX.test(c.name)||SPORT_RX.test(c.cat||'');
-const CHIPS=[['all','All Channels','<span class="ic">📺</span>'],['fav','Favourites','<span class="ic" style="color:#ffd21e">★</span>'],['bdix','BDIX','<span class="ic">📡</span>'],['sp','Sports','<span class="ic">⚽</span>'],['fh','Premium Zone','<span class="ic">💎</span>'],['bn','Bangla','<span class="ic bd"></span>'],['in','India','<span class="ic in"></span>'],['mv','Movies Channel','<span class="ic">🎬</span>'],['mu','Music','<span class="ic">🎵</span>'],['df','DekhoFlix','<span class="ic">🍿</span>'],['x','More','<span class="ic">➕</span>']];
+const CHIPS=[['all','All Channels','<span class="ic">📺</span>'],['fav','Favourites','<span class="ic" style="color:#ffd21e">★</span>'],['bdix','BDIX','<span class="ic">📡</span>'],['sp','Sports','<span class="ic">⚽</span>'],['fh','Premium Zone','<span class="ic">💎</span>'],['bn','Bangla','<span class="ic bd"></span>'],['in','India','<span class="ic in"></span>'],['mv','Movies Channel','<span class="ic">🎬</span>'],['mu','Music','<span class="ic">🎵</span>'],['hw','Hollywood','<span class="ic">🍿</span>'],['bw','18+ Movies','<span class="ic">🎥</span>'],['x','More','<span class="ic">➕</span>']];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -409,6 +411,7 @@ function priority(c){
 }
 async function load(force){
  await Promise.all(SRC.map(async s=>{
+  if(!s.u){s.items=[];return}
   try{const r=await fetch(s.u,{cache:'no-store'});if(!r.ok)throw 0;s.items=parse(await r.text())}
   catch(e){s.items=[]}
  }));
@@ -445,7 +448,7 @@ function drawChips(){
 }
 function match(c){
  const k=S.cat;
- if(k==='all')return !(c.from.size===1&&c.from.has('hw'));
+ if(k==='all')return !(c.from.size===1&&c.from.has('hw'))&&!c.from.has('bw');
  if(k==='fav')return S.fav.has(c.url);
  if(k==='sp')return !!c.sp;
  if(k==='x')return c.from.has('x5')||c.from.has('x6');
@@ -454,29 +457,55 @@ function match(c){
 /* DekhoFlix: আপনার অনুমতি আছে এমন সিনেমা নিচে যোগ করুন, যেমন {name:'সিনেমার নাম',logo:'পোস্টার লিংক',url:'ভিডিও লিংক'} */
 const BOLLY=[];
 const FOLDER='<svg viewBox="0 0 64 52" width="78%" height="78%" aria-hidden="true" style="margin:auto;display:block"><path d="M4 8a4 4 0 0 1 4-4h16l7 7h25a4 4 0 0 1 4 4v29a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#e0a800"/><path d="M4 18h56v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#ffd21e"/></svg>';
-let dfOpen=false;
+/* Hollywood আর Bollywood আলাদা ট্যাব */
+const isFlix=()=>S.cat==='hw'||S.cat==='bw';
+/* Bollywood ট্যাবে ঢুকতে PIN লাগবে */
+function pick(k,done){k==='bw'&&S.cat!=='bw'?askPin(done):done()}
+/* ↓↓ Bollywood ফোল্ডারের PIN, এখানে বদলান ↓↓ */
+const BOLLY_PIN='629360';
+/* পেজের ভেতরের PIN বক্স, WebView-তেও চলে */
+function askPin(done){
+ if($('#pinbox'))return;
+ const d=document.createElement('div');d.id='pinbox';
+ d.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82)';
+ d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="pint" style="box-sizing:border-box;width:100%;max-width:320px;max-height:100%;overflow:auto;padding:22px 20px;border-radius:16px;border:2px solid #22c55e;background:#0f1f17;color:#fff;text-align:center">
+<div style="font-size:38px">🔒</div>
+<p id="pint" style="margin:8px 0 14px;font-size:17px;line-height:1.6">এই পেজে ঢুকতে হলে <b style="color:#ffd21e">PIN</b> দিন<br>অথবা অ্যাডমিনের সাথে যোগাযোগ করুন</p>
+<input type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN" style="box-sizing:border-box;width:100%;padding:11px;font-size:22px;letter-spacing:8px;text-align:center;border-radius:10px;border:1px solid #22c55e;background:#fff;color:#111">
+<div id="pine" aria-live="polite" style="min-height:22px;margin:6px 0;color:#ff7b7b;font-size:14px"></div>
+<div style="display:flex;gap:10px"><button type="button" data-a="no" style="flex:1;padding:11px;border:0;border-radius:10px;background:#3a4a41;color:#fff;font-size:15px">বাতিল</button><button type="button" data-a="ok" style="flex:1;padding:11px;border:0;border-radius:10px;background:#22c55e;color:#062b14;font-weight:700;font-size:15px">ঢুকুন</button></div>
+<a href="https://www.facebook.com/profile.php?id=61597120349012" target="_blank" rel="noopener" style="display:inline-block;margin-top:14px;color:#7ab8ff;font-size:14px">Dekho TV পেজে যোগাযোগ করুন</a>
+</div>`;
+ (document.fullscreenElement||document.webkitFullscreenElement||document.body).appendChild(d);
+ const i=d.querySelector('input');
+ const close=()=>d.remove();
+ const check=()=>{if(i.value===BOLLY_PIN){close();done()}else{d.querySelector('#pine').textContent='ভুল PIN, আবার দিন';i.value='';i.focus()}};
+ d.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='ok')check();else if(a==='no'||e.target===d)close()});
+ /* বক্স খোলা থাকলে টাইপ করা কী যেন প্লেয়ারে না যায় */
+ d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===i){e.preventDefault();check()}else if(e.key==='Escape')close()});
+ i.focus();
+}
 function applyFlix(){
-  const q=S.q.toLowerCase(),L=$('#list');
-  /* Movies Channel-এর প্লেলিস্টের চ্যানেলগুলোও Bollywood ফোল্ডারে দেখাবে */
-  const mv=S.ch.filter(c=>(dfOpen===2?c.from.has('hw'):dfOpen===1?c.from.has('bw'):c.from.has('bw')||c.from.has('hw'))&&stat(c)==='ok').sort((a,b)=>(b.pin||0)-(a.pin||0)||a.pri-b.pri||(a.pin?0:rank(a)-rank(b)));
-  const found=(dfOpen===2?mv:BOLLY.concat(mv)).filter(m=>!q||m.name.toLowerCase().includes(q));
-  const inside=dfOpen||!!q;
-  S.list=inside?found:[];S.shown=S.list.length;
+  const q=S.q.toLowerCase(),L=$('#list'),k=S.cat;
+  const mv=S.ch.filter(c=>c.from.has(k)&&stat(c)==='ok').sort((a,b)=>(b.pin||0)-(a.pin||0)||a.pri-b.pri||(a.pin?0:rank(a)-rank(b)));
+  const found=(k==='bw'?BOLLY.concat(mv):mv).filter(m=>!q||m.name.toLowerCase().includes(q));
+  S.list=found;S.shown=found.length;
   $('#tot').textContent='Total: '+found.length;
   const tile=(a,pic,name,cls)=>`<div class="row vis" ${a} title="${esc(name)}"><div class="lg${cls}" data-l="${esc(name[0])}" style="display:flex">${pic}</div><div class="nm"><span class="t">${esc(name)}</span></div></div>`;
-  if(!inside)L.innerHTML=tile('data-folder="1"',FOLDER,'Bollywood','')+tile('data-folder="2"',FOLDER,'Hollywood','');
-  else L.innerHTML=(q?'':tile('data-folder="0"','<span style="margin:auto;font-size:30px;color:#ffd21e">↩</span>','Back',''))+
-    (found.length?found.map((m,n)=>tile(`data-m="${n}"`,m.logo?`<img loading="lazy" src="${esc(m.logo)}" alt="">`:'',m.name,m.logo?'':' nl')).join(''):'<div id="empty">কোনো সিনেমা নেই</div>');
+  L.innerHTML=found.length?found.map((m,n)=>tile(`data-m="${n}"`,m.logo?`<img loading="lazy" src="${esc(m.logo)}" alt="">`:'',m.name,m.logo?'':' nl')).join(''):'<div id="empty">কোনো সিনেমা নেই</div>';
   L.scrollTop=0;fitNames();requestAnimationFrame(fitList);
 }
+/* Total-এ শুধু যেগুলো লোড হয়েছে সেগুলোর সংখ্যা */
+function showTotal(){
+ if(!isFlix())$('#tot').textContent='Total: '+S.list.filter(c=>stat(c)!=='dead').length;
+}
 function apply(){
-  if(S.cat==='df')return applyFlix();
+  if(isFlix())return applyFlix();
  const q=S.q.toLowerCase();
  S.list=S.ch.filter(c=>match(c)&&(S.cat==='fav'||stat(c)==='ok')&&(!q||c.name.toLowerCase().includes(q)));
  /* EMB-র চ্যানেলগুলো সবসময় শুরুতে, লেখা ক্রমেই থাকবে; বাকিগুলো অবস্থা অনুযায়ী সাজবে */
  S.list.sort((a,b)=>(b.pin||0)-(a.pin||0)||a.pri-b.pri||(a.pin?0:rank(a)-rank(b)));
- /* Total-এ সব চ্যানেলের সংখ্যা, পরীক্ষা বাকি থাকলেও */
- $('#tot').textContent='Total: '+S.ch.filter(c=>match(c)&&(!q||c.name.toLowerCase().includes(q))).length;
+ showTotal();
  const L=$('#list');L.innerHTML='';S.shown=0;
  if(!S.list.length)L.innerHTML='<div id="empty">'+(!S.loaded?'Loading…':S.checking?'Loading…':'No channels found')+'</div>';
  more();L.scrollTop=0;
@@ -546,8 +575,7 @@ function fitNames(all){
 let fnT;addEventListener('resize',()=>{clearTimeout(fnT);fnT=setTimeout(()=>fitNames(true),250)});
 $('#list').addEventListener('scroll',e=>{const l=e.target;if(l.scrollTop+l.clientHeight>l.scrollHeight-400)more()});
 $('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;
- if(r.dataset.folder){dfOpen=+r.dataset.folder;applyFlix()}
- else if(r.dataset.m)start(S.list[+r.dataset.m]);
+ if(r.dataset.m)start(S.list[+r.dataset.m]);
  else start(S.ch[+r.dataset.i])});
 (()=>{const C=$('#chips');
  C.addEventListener('wheel',e=>{if(C.scrollWidth<=C.clientWidth)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;C.scrollLeft+=d;e.preventDefault()},{passive:false});
@@ -556,7 +584,7 @@ $('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)r
  window.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(!moved&&Math.abs(dx)>5){moved=true;C.classList.add('drag')}if(moved)C.scrollLeft=sl-dx});
  window.addEventListener('pointerup',()=>{if(!down)return;down=false;if(moved){C.classList.remove('drag');const k=ev=>{ev.stopPropagation();ev.preventDefault()};C.addEventListener('click',k,{capture:true,once:true});setTimeout(()=>C.removeEventListener('click',k,true),0)}});
 })();
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.cat=b.dataset.k;dfOpen=false;drawChips();apply()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;pick(k,()=>{S.cat=k;drawChips();apply()})});
 let qT;$('#q').addEventListener('input',e=>{const v=e.target.value.trim();clearTimeout(qT);qT=setTimeout(()=>{S.q=v;apply()},140)});
 
 function select(c){
@@ -567,6 +595,7 @@ function select(c){
 }
 function mark(c,s){
  S.st[c.url]={s,t:Date.now()};
+ if(s==='dead'&&S.list.includes(c))showTotal();
  const r=$(`.row[data-i="${c.i}"]`);if(r)r.dataset.s=s;
 }
 function detach(){
@@ -757,8 +786,8 @@ async function probe(c){
 }
 /* নতুন পাশ করা চ্যানেল স্ক্রল না নড়িয়ে লিস্টের শেষে যোগ করা */
 function addLive(c){
- if(S.cat==='df'){
-    if((dfOpen||S.q)&&(dfOpen===2?c.from.has('hw'):dfOpen===1?c.from.has('bw'):c.from.has('bw')||c.from.has('hw'))&&!S.list.includes(c)&&c.name.toLowerCase().includes(S.q.toLowerCase())){
+ if(isFlix()){
+    if(c.from.has(S.cat)&&!S.list.includes(c)&&c.name.toLowerCase().includes(S.q.toLowerCase())){
       const L=$('#list'),top=L.scrollTop;applyFlix();L.scrollTop=top;
     }
     return;
@@ -768,7 +797,7 @@ function addLive(c){
  /* পছন্দের ক্রম অনুযায়ী ঠিক জায়গায় বসানো */
  let at=S.list.findIndex(x=>x.pri>c.pri);if(at<0)at=S.list.length;
  const show=at<S.shown||(S.shown===S.list.length&&S.shown<60);
- S.list.splice(at,0,c);
+ S.list.splice(at,0,c);showTotal();
  if(!show)return;
  const e=$('#empty');if(e)e.remove();
  const after=S.list[at+1],ref=after&&$(`#list .row[data-i="${after.i}"]`);
@@ -782,7 +811,7 @@ async function runCheck(){
  /* যে ট্যাব বা সার্চ খোলা আছে, তার চ্যানেল আগে পরীক্ষা হবে */
  const next=()=>{
   const q=S.q.toLowerCase(),todo=c=>!c.embed&&!S.st[c.url]&&!busy.has(c.url);
-  return S.ch.find(c=>todo(c)&&(S.cat==='df'?c.from.has('bw')||c.from.has('hw'):match(c))&&(!q||c.name.toLowerCase().includes(q)))||S.ch.find(todo);
+  return S.ch.find(c=>todo(c)&&match(c)&&(!q||c.name.toLowerCase().includes(q)))||S.ch.find(todo);
  };
  const w=async id=>{
   let c;
@@ -889,8 +918,8 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  }
  function openP(){panel=true;tv.classList.add('pn');F=Math.max(0,S.list.indexOf(S.cur));drawCats();fill();focus();showTop()}
  function closeP(){panel=false;tv.classList.remove('pn');showTop()}
- function setCat(k){S.cat=k;drawChips();apply();F=Math.max(0,S.list.indexOf(S.cur));drawCats();fill();focus()}
- function catStep(d){var i=0;CATS.forEach(function(c,n){if(c.k===S.cat)i=n});setCat(CATS[(i+d+CATS.length)%CATS.length].k)}
+ function setCat(k){pick(k,function(){S.cat=k;drawChips();apply();F=Math.max(0,S.list.indexOf(S.cur));drawCats();fill();focus()})}
+ function catStep(d){var i=0;CATS.forEach(function(c,n){if(c.k===S.cat)i=n});var k;do{i=(i+d+CATS.length)%CATS.length;k=CATS[i].k}while(k==='bw');setCat(k)}
  function playF(){clearTimeout(tP);var c=S.list[F];closeP();if(c&&(c!==S.cur||V.paused))start(c)}
  function moveF(n){F=Math.max(0,Math.min(S.list.length-1,n));focus();clearTimeout(tP);tP=setTimeout(function(){var c=S.list[F];if(panel&&c&&c!==S.cur)start(c)},350)}
  function enterP(){clearTimeout(tP);var c=S.list[F];if(c&&c!==S.cur)start(c);closeP()}
@@ -966,6 +995,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  },{passive:true});
  /* কীবোর্ড / টিভি রিমোট */
  window.addEventListener('keydown',function(e){
+  if($('#pinbox'))return;
   var k=e.key,kc=e.keyCode;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(!on){
